@@ -2565,6 +2565,29 @@ La app nunca pedía una calificación, y la cantidad de reseñas y las estrellas
 
 ---
 
+### DT-122 — Grupos de gastos compartidos con amigos (estilo Splitwise)
+
+**Estado:** ⏳ Pendiente (falta diseño)
+
+Hoy los gastos compartidos son solo del hogar del usuario (`HouseholdMember`, DT-059 para balances). No hay forma de armar un grupo puntual con amigos (un viaje, una salida, un regalo), cargar lo que pagó cada uno y saber cuánto le tiene que devolver cada persona a quien pagó.
+
+**Why:** es un caso de uso muy común y una razón para que otras personas se sumen a la app: quien organiza un viaje invita a los demás. Pedido del usuario el 2026-12-06.
+
+**Camino de resolución (a definir en el diseño):**
+- Grupos con nombre y miembros; uno o varios grupos por usuario.
+- Cada gasto del grupo indica quién pagó y entre quiénes se divide: partes iguales para empezar; montos o porcentajes distintos más adelante.
+- Balance por grupo y liquidación simplificada: la menor cantidad de transferencias para saldar ("Ana le paga $12.300 a Juan").
+- Registrar pagos de liquidación para dejar el grupo en cero.
+- Preguntas abiertas:
+  - ¿Los miembros son contactos sin cuenta (como `HouseholdMember`) o usuarios de la app con invitación?
+  - ¿Los gastos del grupo cuentan en los gastos personales de cada uno, y en qué parte (lo que pagó o lo que le toca)?
+  - ¿Pesos y dólares mezclados en un mismo grupo?
+  - ¿Reemplaza al hogar actual o convive con él?
+
+**Relación con DT-059:** DT-059 plantea balances y liquidación dentro del hogar. Conviene diseñar las dos juntas: el hogar podría ser un grupo más, con la misma lógica de balances.
+
+---
+
 ## D-022 — Reglas de categorización
 
 **Fecha:** 2026-11-14

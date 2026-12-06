@@ -40,3 +40,13 @@ class TestLandingLinkAGooglePlay:
 
     def test_ya_no_dice_que_no_hace_falta_instalar_nada(self, client):
         assert "sin instalar nada" not in client.get("/").content.decode()
+
+
+@pytest.mark.django_db
+class TestLandingSinDesbordeEnMobile:
+    def test_las_filas_de_capturas_no_usan_gutter_g5_en_pantallas_chicas(self, client):
+        # g-5 en mobile suma márgenes negativos de 1,5rem contra 0,75rem de relleno del
+        # contenedor: la fila sobresale 12 px y aparece scroll horizontal.
+        content = client.get("/").content.decode()
+        assert 'class="row align-items-center g-5' not in content
+        assert content.count("g-4 g-lg-5") == 4

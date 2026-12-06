@@ -5,6 +5,18 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es/1.0.0/).
 
 ---
 
+## [1.41.2] — 2026-12-06
+
+### Fixed
+
+- **Scroll horizontal en la landing desde el celular**: las filas de capturas ("Mirá cómo funciona") usaban `g-5`, cuyos márgenes negativos de 1,5rem superaban los 0,75rem de relleno del contenedor; la página sobresalía 12 px. Ahora usan `g-4 g-lg-5`: menos espacio entre columnas en pantallas chicas y el mismo de antes en escritorio.
+
+### Docs
+
+- **DT-122**: grupos de gastos compartidos con amigos (estilo Splitwise), pendiente de diseño junto con DT-059.
+
+---
+
 ## [1.41.1 / Mobile 1.37.1+50] — 2026-12-06
 
 Detalles encontrados al sacar las capturas de la ficha de Play. La Mobile 1.37.1+50 reemplaza a la 1.37.0+49 en prueba interna.
