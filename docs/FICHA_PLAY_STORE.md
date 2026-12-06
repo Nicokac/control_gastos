@@ -16,7 +16,9 @@ rankings ("la mejor app", "#1"), emojis en el nombre ni pedidos de calificación
 Control de Gastos: Presupuesto
 ```
 
-Alternativa para experimento: `Control de Gastos y Ahorro`.
+Alternativa: `Control de Gastos y Ahorro`. Los experimentos de ficha no prueban el
+nombre: para compararlos hay que cambiarlo a mano y mirar las instalaciones antes y
+después.
 
 El nombre pesa mucho en la búsqueda de Play: "presupuesto" y "ahorro" son de las
 palabras que más se buscan en finanzas personales, junto con "gastos".
@@ -90,23 +92,26 @@ lista, actualizar el texto acá y en Play Console.
 ## Capturas de pantalla
 
 Play muestra las primeras 3 sin que la persona toque nada: tienen que contar lo
-principal. Formato vertical 1080x1920 o similar, entre 4 y 8 capturas, con una frase
+principal. Formato vertical, con el lado largo como máximo el doble del corto, entre 4 y 8 capturas, con una frase
 corta arriba de cada una (se arma con cualquier editor de imágenes o con un generador
 de mockups).
 
-| # | Pantalla | Frase arriba |
-|---|---|---|
-| 1 | Inicio con datos del mes | Sabé en qué se va tu plata |
-| 2 | Formulario de gasto nuevo | Cargá un gasto en segundos |
-| 3 | Gráfico por categoría | Mirá en qué gastás más |
-| 4 | Categorías con límite mensual | Poné un presupuesto y te avisamos |
-| 5 | Metas de ahorro | Ahorrá con metas claras |
-| 6 | Recurrentes | Tus gastos fijos, siempre al día |
-| 7 | Notificaciones con el recordatorio diario | Un aviso si te olvidaste de cargar |
-| 8 | Gastos compartidos | Cuentas claras con quien vivís |
+| # | Archivo | Pantalla | Frase arriba |
+|---|---|---|---|
+| 1 | `01_inicio.png` | Inicio con balance del mes | Sabé en qué se va tu plata |
+| 2 | `02_carga_rapida.png` | Carga rápida con categoría sugerida | Cargá un gasto en segundos |
+| 3 | `03_grafico.png` | Comprometido y gráfico por categoría | Mirá en qué gastás más |
+| 4 | `04_gastos.png` | Lista de gastos del mes | Todos tus gastos, ordenados |
+| 5 | `05_metas.png` | Metas de ahorro | Ahorrá con metas claras |
+| 6 | `06_gastos_fijos.png` | Gastos fijos con su estado | Tus gastos fijos, siempre al día |
+| 7 | `07_notificaciones.png` | Notificaciones: recordatorio y alerta de límite | Te avisamos antes de que se te pase |
+| 8 | `08_compartidos.png` | Gastos compartidos | Cuentas claras con quien vivís |
 
-Usar la cuenta de revisión de Play (ver `GOOGLE_PLAY_CONSOLE.md`) o una cuenta con
-datos de ejemplo creíbles. Nunca datos reales de usuarios.
+Las capturas actuales están en `docs/play_store/capturas/` (1080x2160, 2:1, el máximo
+que acepta Play). Se sacaron el 2026-12-06 en el emulador Pixel 8 contra un servidor
+local con una base SQLite aparte y datos inventados: nunca usar datos reales de
+usuarios. El límite mensual por categoría no tiene pantalla propia en mobile; se
+muestra con la alerta de la captura 7.
 
 ---
 
