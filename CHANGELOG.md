@@ -5,6 +5,18 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es/1.0.0/).
 
 ---
 
+## [1.41.0 / Mobile 1.37.0+49] — 2026-12-06
+
+Para que la app llegue a más personas: quien ya usa la web desde Android no tenía cómo enterarse de la app, y no había forma de recomendarla. La Mobile 1.37.0+49 reemplaza a la 1.36.1+48 en prueba interna e incluye el recordatorio diario y el pedido de calificación.
+
+### Added
+
+- **Aviso para bajar la app en la web móvil (DT-121)**: franja "Llevá tus gastos en el celular" arriba del contenido, solo con sesión iniciada y solo en Android (detección por `navigator.userAgent` en `main.js`, sin tocar la respuesta del servidor). Se cierra y no vuelve (`localStorage.playBannerDismissed`). Link con `utm_source=web&utm_campaign=banner`.
+- **"Recomendar la app" en Acerca de**: abre el menú nativo para compartir (`share_plus`) con un texto corto y el link de Play con `utm_source=app&utm_campaign=recomendar`.
+- **Ficha de Play versionada**: `docs/FICHA_PLAY_STORE.md` con nombre, descripción breve y completa, guía de capturas, experimentos de ficha y la tabla de parámetros `utm` de cada origen.
+
+---
+
 ## [1.40.1 / Mobile 1.36.1+48] — 2026-12-06
 
 Para que la app llegue a más personas: las calificaciones pesan en el ranking de Google Play y la landing no tenía ningún link a la app. La Mobile 1.36.1+48 reemplaza a la 1.36.0+47 en prueba interna e incluye el recordatorio diario.

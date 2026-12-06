@@ -71,7 +71,20 @@ document.addEventListener('DOMContentLoaded', function() {
 
     // Dark mode toggle
     initDarkMode();
+
+    // Invitación a bajar la app en Android
+    initPlayBanner();
 });
+
+function initPlayBanner() {
+    const banner = document.getElementById('playBanner');
+    if (!banner || !/Android/i.test(navigator.userAgent)) return;
+    if (localStorage.getItem('playBannerDismissed')) return;
+    banner.classList.remove('d-none');
+    banner.addEventListener('closed.bs.alert', function() {
+        localStorage.setItem('playBannerDismissed', '1');
+    });
+}
 
 /**
  * Initialize Bootstrap tooltips

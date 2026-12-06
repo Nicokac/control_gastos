@@ -6,7 +6,8 @@ class ApiConstants {
 
   // Resumen de novedades de la versión actual (DT-068) — actualizar junto con el bump de pubspec.yaml.
   static const String latestReleaseSummary =
-      'Nuevo recordatorio diario: si lo activás en Notificaciones, a las 22 te avisamos cuando ese día no cargaste ningún gasto. Al tocarlo se abre Gastos.';
+      'Nuevo recordatorio diario: si lo activás en Notificaciones, a las 22 te avisamos cuando ese día no cargaste ningún gasto. '
+      'Y en Acerca de ahora podés recomendar la app a quien quieras o calificarla en Google Play.';
   static const String websiteUrl = 'https://controldegastos.ar';
   static const String termsUrl =
       'https://controldegastos.ar/terms/';
@@ -17,6 +18,8 @@ class ApiConstants {
   static const String cafesitoUrl = 'https://cafecito.app/niicok';
   static const String playStoreUrl =
       'https://play.google.com/store/apps/details?id=app.controlgastos';
+  static const String recommendUrl =
+      '$playStoreUrl&utm_source=app&utm_campaign=recomendar';
 
   static const String tokenObtain = '/auth/token/';
   static const String tokenRefresh = '/auth/token/refresh/';

@@ -162,9 +162,18 @@ def exchange_rate_today(request):
     return JsonResponse(quote)
 
 
-APP_VERSION = "1.40.1"
+APP_VERSION = "1.41.0"
 
 WHATS_NEW = [
+    {
+        "version": "1.41.0",
+        "date": "Diciembre 2026",
+        "title": "Llevá la app en tu celular",
+        "items": [
+            "Si entrás a la web desde un celular Android, te mostramos un aviso para bajar la app de Google Play. Si no te interesa, lo cerrás y no vuelve a aparecer",
+            'En la app, desde "Acerca de", ahora podés recomendarla: se abre el menú para compartir el link por WhatsApp o donde quieras',
+        ],
+    },
     {
         "version": "1.40.0",
         "date": "Noviembre 2026",

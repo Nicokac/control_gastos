@@ -319,3 +319,22 @@ class TestWhatsNewVersionUnica:
 
         assert f'id="whats-new-marker" data-version="{WHATS_NEW[0]["version"]}"' in content
         assert "v9.9.9" in content
+
+
+@pytest.mark.django_db
+class TestPlayBanner:
+    banner_link = (
+        "https://play.google.com/store/apps/details?id=app.controlgastos"
+        "&amp;utm_source=web&amp;utm_campaign=banner"
+    )
+
+    def test_usuario_logueado_lo_recibe_oculto_hasta_que_el_js_detecte_android(
+        self, authenticated_client
+    ):
+        content = authenticated_client.get(reverse("core:whats_new")).content.decode()
+        assert 'id="playBanner"' in content
+        assert f'href="{self.banner_link}"' in content
+        assert re.search(r'class="[^"]*\bd-none\b[^"]*"[^>]*id="playBanner"', content)
+
+    def test_anonimo_no_lo_recibe(self, client):
+        assert 'id="playBanner"' not in client.get(reverse("core:terms")).content.decode()

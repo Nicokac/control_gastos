@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:package_info_plus/package_info_plus.dart';
+import 'package:share_plus/share_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../../../core/constants/api_constants.dart';
 
@@ -34,6 +35,14 @@ class AboutScreen extends StatelessWidget {
 
   Future<void> _openPlayStore(BuildContext context) =>
       _openUrl(context, Uri.parse(ApiConstants.playStoreUrl));
+
+  Future<void> _recommend() => SharePlus.instance.share(
+        ShareParams(
+          text: 'Uso Control de Gastos para ordenar mis finanzas y está buenísima. '
+              'Bajala gratis: ${ApiConstants.recommendUrl}',
+          subject: 'Control de Gastos',
+        ),
+      );
 
   Future<void> _openTerms(BuildContext context) =>
       _openUrl(context, Uri.parse(ApiConstants.termsUrl));
@@ -109,6 +118,13 @@ class AboutScreen extends StatelessWidget {
                   title: const Text('Contacto'),
                   subtitle: const Text(ApiConstants.developerEmail),
                   onTap: () => _sendEmail(context),
+                ),
+                const Divider(height: 1),
+                ListTile(
+                  leading: const Icon(Icons.share_outlined),
+                  title: const Text('Recomendar la app'),
+                  subtitle: const Text('Compartí el link de descarga con quien quieras'),
+                  onTap: _recommend,
                 ),
                 const Divider(height: 1),
                 ListTile(

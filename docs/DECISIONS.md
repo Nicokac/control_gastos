@@ -2558,6 +2558,11 @@ La app nunca pedía una calificación, y la cantidad de reseñas y las estrellas
 
 **Riesgo aceptado:** los umbrales se cuentan por dispositivo: reinstalar la app los reinicia. Para un pedido que Google igual limita, no justifica guardarlos en el backend.
 
+**Ampliación (v1.41.0 web · Mobile 1.37.0+49):**
+- **Aviso en la web móvil**: solo con sesión iniciada (quien ya usa la web es quien más chances tiene de instalar) y solo en Android, porque no hay app para iOS. La detección es en el navegador y no en el servidor, para que la misma respuesta HTML sirva a cualquier dispositivo. No hay forma de saber si la app ya está instalada, por eso se puede cerrar para siempre (`localStorage`, por navegador).
+- **"Recomendar la app"**: `share_plus` y no un link directo a WhatsApp, para que la persona elija dónde compartir.
+- Cada origen lleva su `utm_source`/`utm_campaign` (tabla en `docs/FICHA_PLAY_STORE.md`) para medir en Play Console qué canal trae instalaciones.
+
 ---
 
 ## D-022 — Reglas de categorización
