@@ -162,7 +162,7 @@ def exchange_rate_today(request):
     return JsonResponse(quote)
 
 
-APP_VERSION = "1.41.0"
+APP_VERSION = "1.41.1"
 
 WHATS_NEW = [
     {

@@ -9,6 +9,14 @@ String formatArsString(String raw) {
   return formatArs(double.tryParse(raw) ?? 0);
 }
 
+String currencySymbol(String? currency) => currency == 'USD' ? 'US\$' : '\$';
+
+// Para montos en la moneda propia de un registro (por ejemplo, una meta en dólares).
+String formatMoney(double value, String? currency) {
+  final formatted = NumberFormat('#,##0.##', 'es_AR').format(value);
+  return '${currencySymbol(currency)} $formatted';
+}
+
 // Convierte input del usuario en formato argentino (1.234,56) a double.
 // Elimina puntos de miles y reemplaza coma decimal por punto.
 double? parseArgentineAmount(String input) {

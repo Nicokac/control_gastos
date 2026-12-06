@@ -7,10 +7,10 @@ Cada fase se tilda al completarse. Las subtareas se marcan con ✅ al cerrar.
 
 ## Estado Actual
 
-- ✅ Backend Django completo (web app funcional en producción — v1.39.0, en https://controldegastos.ar)
+- ✅ Backend Django completo (web app funcional en producción — v1.41.1, en https://controldegastos.ar)
 - ✅ API REST completa (DRF + JWT, todos los endpoints)
 - ✅ App Flutter publicada en Google Play — producción, Mobile 1.35.0+46 (límite mensual en subcategorías del sistema; incluye las 1.30 a 1.34), solo Argentina
-- 🟡 Mobile 1.37.0+49 ("Recomendar la app" y pedido de calificación en Play, DT-121; incluye el recordatorio diario de la 1.36.0+47) lista para prueba interna
+- 🟡 Mobile 1.37.1+50 (metas en dólares con "US$"; incluye "Recomendar la app", el pedido de calificación en Play y el recordatorio diario de la 1.36.0+47) lista para prueba interna
 - ✅ Prueba cerrada con testers completada y acceso a producción aprobado (ver Fase 8)
 - ✅ Paridad con la web en reglas de categorías (Mobile 1.30.0+41)
 
@@ -417,3 +417,4 @@ Cada fase se tilda al completarse. Las subtareas se marcan con ✅ al cerrar.
 | 2026-11-26 | Fase 8 | Recordatorio diario de carga (D-019 E3): interruptor opcional "Recordatorio diario" en Notificaciones (apagado por defecto), canal de Android propio, el aviso abre Gastos e ícono en el historial. Bump a 1.36.0+47. |
 | 2026-12-06 | Fase 8 | Pedido de calificación en Google Play (DT-121): cuadro oficial de `in_app_review` después de guardar un gasto, con umbrales de 10 gastos, 7 días, 90 días entre pedidos y 3 como máximo; "Calificar la app" en Acerca de. Bump a 1.36.1+48, que reemplaza a la 1.36.0+47 en prueba interna. |
 | 2026-12-06 | Fase 8 | "Recomendar la app" en Acerca de con `share_plus` y link de Play con `utm_source=app` (DT-121). Bump a 1.37.0+49, que reemplaza a la 1.36.1+48 en prueba interna. |
+| 2026-12-06 | Fix | Metas de ahorro en dólares: la lista, el detalle, los movimientos y los formularios mostraban "$" en vez de "US$" (`formatMoney` y `currencySymbol` en `formatters.dart`). La proyección del inicio deja de mostrar centavos (redondeo en el backend). Bump a 1.37.1+50. |

@@ -5,6 +5,17 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es/1.0.0/).
 
 ---
 
+## [1.41.1 / Mobile 1.37.1+50] — 2026-12-06
+
+Detalles encontrados al sacar las capturas de la ficha de Play. La Mobile 1.37.1+50 reemplaza a la 1.37.0+49 en prueba interna.
+
+### Fixed
+
+- **La proyección al cierre mostraba centavos**: `get_expense_projection` divide el gasto variable por los días transcurridos y devolvía el resultado con todos sus decimales ("$ 1.371.933,33"). Ahora el gasto y el balance proyectados se redondean a pesos enteros en el backend, así que se corrige en la web y en la API a la vez.
+- **Metas de ahorro en dólares con "$" en mobile**: la lista, el detalle, los movimientos, el diálogo de depósito o retiro y el formulario usaban siempre el símbolo de pesos. Ahora usan "US$" cuando la meta es en dólares (`formatMoney` y `currencySymbol` en `formatters.dart`), igual que la web.
+
+---
+
 ## [1.41.0 / Mobile 1.37.0+49] — 2026-12-06
 
 Para que la app llegue a más personas: quien ya usa la web desde Android no tenía cómo enterarse de la app, y no había forma de recomendarla. La Mobile 1.37.0+49 reemplaza a la 1.36.1+48 en prueba interna e incluye el recordatorio diario y el pedido de calificación.

@@ -7,7 +7,7 @@ import logging
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from datetime import date
-from decimal import Decimal, InvalidOperation
+from decimal import ROUND_HALF_UP, Decimal, InvalidOperation
 
 from django.conf import settings
 from django.core.cache import cache
@@ -361,11 +361,16 @@ def get_expense_projection(user, month: int, year: int) -> dict:
         total=Sum("amount_ars")
     )["total"] or Decimal("0")
 
-    projected_expense = spent + projected_variable + pending_fixed
+    # Es una estimación: los centavos que deja dividir por días no aportan.
+    projected_expense = (spent + projected_variable + pending_fixed).quantize(
+        Decimal("1"), rounding=ROUND_HALF_UP
+    )
     return {
         "projection_available": True,
         "projected_expense": projected_expense,
-        "projected_balance": income - projected_expense,
+        "projected_balance": (income - projected_expense).quantize(
+            Decimal("1"), rounding=ROUND_HALF_UP
+        ),
     }
 
 

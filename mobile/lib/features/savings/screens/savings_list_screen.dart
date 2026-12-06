@@ -129,9 +129,9 @@ class _SavingCard extends StatelessWidget {
                 keyboardType: const TextInputType.numberWithOptions(
                   decimal: true,
                 ),
-                decoration: const InputDecoration(
+                decoration: InputDecoration(
                   labelText: 'Monto *',
-                  prefixText: '\$ ',
+                  prefixText: '${currencySymbol(item['currency'] as String?)} ',
                 ),
                 validator: (v) {
                   if (v == null || v.isEmpty) return 'Ingresá el monto';
@@ -228,6 +228,7 @@ class _SavingCard extends StatelessWidget {
         double.tryParse(item['current_amount']?.toString() ?? '') ?? 0;
     final target =
         double.tryParse(item['target_amount']?.toString() ?? '') ?? 0;
+    final currency = item['currency'] as String?;
 
     return Card(
       margin: const EdgeInsets.only(bottom: 12),
@@ -369,7 +370,7 @@ class _SavingCard extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Text(
-                    '${formatArs(current)} de ${formatArs(target)}',
+                    '${formatMoney(current, currency)} de ${formatMoney(target, currency)}',
                     style: TextStyle(fontSize: 12, color: Colors.grey[600]),
                   ),
                   Text(

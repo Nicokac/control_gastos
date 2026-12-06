@@ -165,7 +165,7 @@ class _SavingFormScreenState extends ConsumerState<SavingFormScreen> {
               decoration: InputDecoration(
                 labelText: 'Monto objetivo *',
                 prefixIcon: const Icon(Icons.flag_circle_outlined),
-                prefixText: '\$ ',
+                prefixText: '${currencySymbol(_currency)} ',
                 filled: true,
                 fillColor: context.semanticColors.savings.withValues(
                   alpha: 0.05,

@@ -165,6 +165,19 @@ class TestExpenseProjection:
 
         assert result["projected_expense"] == Decimal("12000") + Decimal("12000") / 10 * 21
 
+    def test_se_redondea_a_pesos_enteros(
+        self, user, frozen_today, spend, daily_spend, income_category, income_factory
+    ):
+        daily_spend()
+        spend("1", day=9)  # 10001 / 10 * 21 = 21002,1 de ritmo diario
+        income_factory(user, income_category, amount=Decimal("100000.50"), date=TODAY)
+
+        result = get_expense_projection(user, 5, 2026)
+
+        assert result["projected_expense"] == Decimal("31003")
+        assert result["projected_balance"] == Decimal("68998")
+        assert str(result["projected_expense"]) == "31003"
+
     def test_single_variable_expense_is_not_extrapolated(self, user, frozen_today, spend):
         spend("10000", day=8)
 

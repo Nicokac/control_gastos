@@ -23,6 +23,7 @@ class SavingDetailScreen extends ConsumerWidget {
         double.tryParse(saving['current_amount']?.toString() ?? '') ?? 0;
     final target =
         double.tryParse(saving['target_amount']?.toString() ?? '') ?? 0;
+    final currency = saving['currency'] as String?;
 
     return Scaffold(
       appBar: AppBar(
@@ -57,7 +58,7 @@ class SavingDetailScreen extends ConsumerWidget {
                         const SizedBox(width: 12),
                         Expanded(
                           child: Text(
-                            '${formatArs(current)} de ${formatArs(target)}',
+                            '${formatMoney(current, currency)} de ${formatMoney(target, currency)}',
                             style: const TextStyle(
                               fontSize: 15,
                               fontWeight: FontWeight.w600,
@@ -135,6 +136,7 @@ class SavingDetailScreen extends ConsumerWidget {
                           .map(
                             (m) => _MovementTile(
                               movement: m as Map<String, dynamic>,
+                              currency: currency,
                             ),
                           )
                           .toList(),
@@ -149,8 +151,9 @@ class SavingDetailScreen extends ConsumerWidget {
 
 class _MovementTile extends StatelessWidget {
   final Map<String, dynamic> movement;
+  final String? currency;
 
-  const _MovementTile({required this.movement});
+  const _MovementTile({required this.movement, required this.currency});
 
   @override
   Widget build(BuildContext context) {
@@ -191,7 +194,7 @@ class _MovementTile extends StatelessWidget {
         style: TextStyle(fontSize: 12, color: Colors.grey[500]),
       ),
       trailing: Text(
-        '${isDeposit ? '+' : '-'} ${formatArs(amount)}',
+        '${isDeposit ? '+' : '-'} ${formatMoney(amount, currency)}',
         style: TextStyle(
           fontSize: 13,
           fontWeight: FontWeight.bold,
