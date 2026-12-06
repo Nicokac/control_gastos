@@ -398,11 +398,36 @@ function initWhatsNewModal() {
 
     const markSeen = () => localStorage.setItem('whats_new_seen', version);
 
+    // A una cuenta recién creada no le cuenta nada nuevo (y se encimaría con el tour), y una
+    // novedad solo de la app de Android no le sirve a quien entra desde otro dispositivo.
+    const notForAndroid = modalEl.dataset.androidOnly === '1' && !/Android/i.test(navigator.userAgent);
+    if (modalEl.dataset.newAccount === '1' || notForAndroid) {
+        markSeen();
+        return;
+    }
+
     modalEl.addEventListener('hidden.bs.modal', markSeen);
     document.getElementById('whatsNewSeeAllBtn')?.addEventListener('click', markSeen);
 
     const modal = new bootstrap.Modal(modalEl);
     modal.show();
+}
+
+function relativeLuminance(hex) {
+    const channels = hex.replace('#', '').match(/.{2}/g).map(c => {
+        const v = parseInt(c, 16) / 255;
+        return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
+    });
+    return 0.2126 * channels[0] + 0.7152 * channels[1] + 0.0722 * channels[2];
+}
+
+function readableTextColor(hex) {
+    if (!/^#[0-9a-f]{6}$/i.test(hex)) return '';
+    const bg = relativeLuminance(hex);
+    const dark = '#212529';
+    const withWhite = 1.05 / (bg + 0.05);
+    const withDark = (bg + 0.05) / (relativeLuminance(dark) + 0.05);
+    return withDark > withWhite ? dark : '#fff';
 }
 
 /**
@@ -414,6 +439,8 @@ function initDynamicColors() {
         const color = el.getAttribute('data-color');
         const prop = el.getAttribute('data-color-prop') || 'color';
         if (color) el.style[prop] = color;
+        // Texto blanco sobre amarillo, naranja, verde o celeste no se lee: se elige el de más contraste.
+        if (color && prop === 'backgroundColor') el.style.color = readableTextColor(color);
         el.style.visibility = 'visible';
     });
 

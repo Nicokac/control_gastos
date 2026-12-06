@@ -70,6 +70,8 @@ class CustomLoginView(LoginView):
 
     def form_valid(self, form):
         """Login exitoso."""
+        user = form.get_user()
+        first_login = user.last_login is None
         response = super().form_valid(form)
 
         # Loggear login exitoso
@@ -77,7 +79,9 @@ class CustomLoginView(LoginView):
             username=self.request.user.email, ip_address=get_client_ip(self.request), success=True
         )
 
-        messages.success(self.request, f"¡Bienvenido de vuelta, {form.get_user().username}!")
+        name = user.first_name or user.username
+        greeting = "¡Bienvenido" if first_login else "¡Bienvenido de vuelta"
+        messages.success(self.request, f"{greeting}, {name}!")
         return response
 
     def form_invalid(self, form):

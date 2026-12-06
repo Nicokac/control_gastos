@@ -7,7 +7,7 @@ Cada fase se tilda al completarse. Las subtareas se marcan con ✅ al cerrar.
 
 ## Estado Actual
 
-- ✅ Backend Django completo (web app funcional en producción — v1.41.2, en https://controldegastos.ar)
+- ✅ Backend Django completo (web app funcional en producción — v1.41.3, en https://controldegastos.ar)
 - ✅ API REST completa (DRF + JWT, todos los endpoints)
 - ✅ App Flutter publicada en Google Play — producción, Mobile 1.35.0+46 (límite mensual en subcategorías del sistema; incluye las 1.30 a 1.34), solo Argentina
 - 🟡 Mobile 1.37.1+50 (metas en dólares con "US$"; incluye "Recomendar la app", el pedido de calificación en Play y el recordatorio diario de la 1.36.0+47) lista para prueba interna

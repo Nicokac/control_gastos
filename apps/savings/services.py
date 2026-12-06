@@ -2,6 +2,7 @@
 Servicios de ahorro: traslado de sobrante de período financiero (DT-067).
 """
 
+from collections import defaultdict
 from datetime import timedelta
 from decimal import Decimal
 
@@ -9,12 +10,28 @@ from django.db.models import Sum
 from django.utils import timezone
 
 from apps.categories.models import Category
-from apps.core.constants import ROLLOVER_INCOME_CATEGORY_NAME, CategoryType
-from apps.core.utils import get_financial_period, get_month_name
+from apps.core.constants import ROLLOVER_INCOME_CATEGORY_NAME, CategoryType, Currency
+from apps.core.utils import get_financial_period, get_month_name, get_official_usd_rate
 from apps.expenses.models import Expense
 from apps.income.models import Income
 
 from .models import MovementType, RolloverSuggestion, SavingMovement
+
+
+def deposits_in_ars(movements, *fields) -> dict:
+    """Suma depósitos agrupando por `fields`; los de metas en USD se pasan a la cotización oficial."""
+    totals = defaultdict(Decimal)
+    rate = None
+    for row in movements.values(*fields, "saving__currency").annotate(total=Sum("amount")):
+        amount = row["total"]
+        if row["saving__currency"] == Currency.USD:
+            rate = rate or get_official_usd_rate()
+            # Sin cotización no hay forma honesta de convertir: ese depósito queda afuera.
+            if rate is None:
+                continue
+            amount = (amount * rate).quantize(Decimal("0.01"))
+        totals[tuple(row[f] for f in fields)] += amount
+    return totals
 
 
 def get_period_balance(user, period_start, period_end) -> Decimal:
@@ -25,12 +42,13 @@ def get_period_balance(user, period_start, period_end) -> Decimal:
     expense_total = Expense.objects.filter(
         user=user, date__gte=period_start, date__lt=period_end
     ).aggregate(total=Sum("amount_ars"))["total"] or Decimal("0")
-    savings_deposits_total = SavingMovement.objects.filter(
+    deposits = SavingMovement.objects.filter(
         saving__user=user,
         type=MovementType.DEPOSIT,
         date__gte=period_start,
         date__lt=period_end,
-    ).aggregate(total=Sum("amount"))["total"] or Decimal("0")
+    )
+    savings_deposits_total = deposits_in_ars(deposits)[()]
     return income_total - expense_total - savings_deposits_total
 
 

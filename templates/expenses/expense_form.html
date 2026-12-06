@@ -148,6 +148,11 @@
                                     </div>
                                 </div>
                                 {% endfor %}
+                                <p id="category-search-empty" class="text-muted small mb-2" style="display:none">No encontramos esa categoría.</p>
+                                <p class="small mb-0">
+                                    <i class="bi bi-plus-circle me-1"></i>¿No está la que buscás?
+                                    <a href="{% url 'categories:create' %}?next={% url 'expenses:create' %}">Creá una categoría</a> y volvés a este gasto.
+                                </p>
                             {% else %}
                                 <p class="text-muted small">
                                     No tenés categorías de gasto. <a href="{% url 'categories:create' %}">Creá una</a>.

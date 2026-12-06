@@ -113,6 +113,10 @@ class IncomeListView(UserOwnedListView):
             form_data = {"month": today.month, "year": today.year}
 
         context["filter_form"] = IncomeFilterForm(form_data, user=self.request.user)
+        context["filters_active"] = any(
+            self.request.GET.get(key)
+            for key in ("q", "month", "year", "category", "subcategory", "payment_method")
+        )
         context["has_active_filters"] = any(self.request.GET.get(key) for key in ["q", "category"])
         context["order_by"] = self.request.GET.get("order_by", "date")
         context["order_dir"] = self.request.GET.get("dir", "desc")

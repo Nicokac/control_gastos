@@ -5,6 +5,31 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es/1.0.0/).
 
 ---
 
+## [1.41.3] — 2026-12-06
+
+Arreglos de la revisión de UX con Lucas (recién llegado) y Caro (iPhone): `docs/ux_reviews/2026-12-06-web-lucas-caro.md` y su iteración 2.
+
+### Fixed
+
+- **Ahorro en dólares sumado como pesos**: la tarjeta de ahorro del inicio y el resumen de Metas separan ARS y USD. Los depósitos en metas en USD se convierten a la cotización oficial para el balance, la evolución mensual y el reporte anual (`deposits_in_ars` en `apps/savings/services.py`, una sola consulta agrupada por moneda). Sin cotización disponible, ese depósito queda afuera.
+- **Balance negativo y proyección positiva**: la proyección web también descuenta lo depositado en metas en el mes y se muestra sin centavos; el balance aclara cuánto se descontó. La API mobile no cambia.
+- **Comparación contra el mes anterior**: en el mes en curso se compara contra los mismos días del mes anterior ("vs mismos días de Noviembre"); los meses cerrados, completos.
+- **Listas cortadas en el celular**: en Gastos, Ingresos, Gastos e Ingresos fijos y Compartidos, las columnas secundarias se ocultan por debajo de `lg` y su dato pasa debajo del nombre; el monto queda entero. Margen lateral en el celular, encabezados que se acomodan en dos líneas y filtros plegados detrás de "Buscar y filtrar" (abiertos si hay alguno aplicado).
+- **Primer ingreso**: una cuenta nueva no ve el aviso de novedades; las novedades marcadas `android_only` no se muestran fuera de Android. El saludo dice "¡Bienvenido, {nombre}!" la primera vez y "de vuelta" después.
+- **Un solo menú en el celular**: con sesión iniciada se quita el desplegable de Bootstrap; queda el botón del menú lateral.
+- **Crear categoría desde el gasto**: aviso "No encontramos esa categoría" con link a crearla que vuelve al formulario (`next` validado con `url_has_allowed_host_and_scheme`).
+- **Contraste**: balance negativo en rojo, ahorro en `text-info-emphasis` y texto de etiquetas de categoría blanco o negro según el fondo.
+- **Formulario de gasto compartido**: moneda como ARS/USD, categorías sin "(Gasto)" y el mismo campo de monto grande que Nuevo gasto.
+- **Landing**: botones del encabezado sin partirse y aviso de que funciona desde el navegador, también en iPhone.
+- **Pantallas de 320 px**: grilla de íconos de categoría y montos de 7 cifras sin cortarse.
+- **Caché**: `main.css` también se pide con `?v=APP_VERSION`.
+
+### Docs
+
+- **DT-123**: categorías como tarjetas en Nuevo gasto compartido, la parte que quedó pendiente del hallazgo 14.
+
+---
+
 ## [1.41.2] — 2026-12-06
 
 ### Fixed

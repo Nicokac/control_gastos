@@ -1,0 +1,9 @@
+{% if not item.rec.is_active %}
+    <i class="bi bi-pause-circle text-secondary" data-bs-toggle="tooltip" data-bs-title="Inactivo"></i>
+{% elif item.status == 'collected' %}
+    <i class="bi bi-check-circle-fill text-success" data-bs-toggle="tooltip" data-bs-title="Cobrado este mes"></i>
+{% elif item.status == 'overdue' %}
+    <i class="bi bi-exclamation-circle-fill text-warning" data-bs-toggle="tooltip" data-bs-title="Pendiente de cobro"></i>
+{% else %}
+    <i class="bi bi-clock text-secondary" data-bs-toggle="tooltip" data-bs-title="Próximo a cobrar"></i>
+{% endif %}

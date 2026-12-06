@@ -162,13 +162,26 @@ def exchange_rate_today(request):
     return JsonResponse(quote)
 
 
-APP_VERSION = "1.41.2"
+APP_VERSION = "1.41.3"
 
 WHATS_NEW = [
+    {
+        "version": "1.41.3",
+        "date": "Diciembre 2026",
+        "title": "La web se ve mejor en el celular",
+        "items": [
+            "En las listas de gastos e ingresos el monto se ve entero; la fecha y la categoría pasan debajo del nombre",
+            "Si tenés metas en dólares, el ahorro las muestra aparte en US$ en vez de sumarlas como pesos",
+            "El balance y la proyección del mes ya descuentan lo que guardaste en tus metas, y lo aclaran",
+            "La comparación con el mes anterior usa los mismos días, para que el porcentaje sea justo",
+            "Si buscás una categoría que no existe al cargar un gasto, podés crearla y volver al gasto",
+        ],
+    },
     {
         "version": "1.41.0",
         "date": "Diciembre 2026",
         "title": "Llevá la app en tu celular",
+        "android_only": True,
         "items": [
             "Si entrás a la web desde un celular Android, te mostramos un aviso para bajar la app de Google Play. Si no te interesa, lo cerrás y no vuelve a aparecer",
             'En la app, desde "Acerca de", ahora podés recomendarla: se abre el menú para compartir el link por WhatsApp o donde quieras',

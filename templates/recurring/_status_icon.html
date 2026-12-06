@@ -1,0 +1,11 @@
+{% if not item.rec.is_active %}
+    <i class="bi bi-pause-circle text-secondary" data-bs-toggle="tooltip" data-bs-title="Inactivo"></i>
+{% elif item.status == 'paid' %}
+    <i class="bi bi-check-circle-fill text-success" data-bs-toggle="tooltip" data-bs-title="Pagado este mes"></i>
+{% elif item.status == 'overdue' %}
+    <i class="bi bi-exclamation-circle-fill text-danger" data-bs-toggle="tooltip" data-bs-title="Vencido"></i>
+{% elif item.rec.is_auto_debit %}
+    <i class="bi bi-arrow-repeat text-info" data-bs-toggle="tooltip" data-bs-title="Débito automático"></i>
+{% else %}
+    <i class="bi bi-clock text-warning" data-bs-toggle="tooltip" data-bs-title="Pendiente"></i>
+{% endif %}

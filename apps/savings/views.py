@@ -12,6 +12,7 @@ from django.urls import reverse, reverse_lazy
 from django.views import View
 from django.views.generic.edit import FormView
 
+from apps.core.constants import Currency
 from apps.core.utils import format_currency
 from apps.core.views import (
     UserOwnedCreateView,
@@ -59,11 +60,14 @@ class SavingListView(UserOwnedListView):
         # Query única: counts + sums con conditional aggregation
         from django.db.models import Count, Q, Sum
 
+        active = Q(status=SavingStatus.ACTIVE)
         aggregates = Saving.objects.filter(user=self.request.user).aggregate(
             active_count=Count("pk", filter=Q(status=SavingStatus.ACTIVE)),
             completed_count=Count("pk", filter=Q(status=SavingStatus.COMPLETED)),
-            total_target=Sum("target_amount", filter=Q(status=SavingStatus.ACTIVE)),
-            total_current=Sum("current_amount", filter=Q(status=SavingStatus.ACTIVE)),
+            total_target=Sum("target_amount", filter=active & Q(currency=Currency.ARS)),
+            total_current=Sum("current_amount", filter=active & Q(currency=Currency.ARS)),
+            usd_target=Sum("target_amount", filter=active & Q(currency=Currency.USD)),
+            usd_current=Sum("current_amount", filter=active & Q(currency=Currency.USD)),
         )
 
         context["active_count"] = aggregates["active_count"]
@@ -79,8 +83,11 @@ class SavingListView(UserOwnedListView):
         total_remaining = total_target - total_current
 
         # Calcular progreso global
+        usd_target = aggregates["usd_target"] or Decimal("0")
         if total_target > 0:
             overall_progress = round((total_current / total_target) * 100, 1)
+        elif usd_target > 0:
+            overall_progress = round((aggregates["usd_current"] / usd_target) * 100, 1)
         else:
             overall_progress = 0
 
@@ -89,7 +96,12 @@ class SavingListView(UserOwnedListView):
             "total_current": total_current,
             "total_remaining": max(total_remaining, Decimal("0")),
             "overall_progress": min(overall_progress, 100),
+            "usd_target": aggregates["usd_target"] or Decimal("0"),
+            "usd_current": aggregates["usd_current"] or Decimal("0"),
         }
+        context["summary"]["usd_remaining"] = max(
+            context["summary"]["usd_target"] - context["summary"]["usd_current"], Decimal("0")
+        )
 
         # Total ahorrado (para compatibilidad)
         context["total_saved"] = total_current
@@ -206,7 +218,7 @@ class QuickDepositView(LoginRequiredMixin, FormView):
         movement = form.save()
         messages.success(
             self.request,
-            f"Depósito de {format_currency(movement.amount)} registrado en {self.get_saving().name}.",
+            f"Depósito de {format_currency(movement.amount, movement.saving.currency)} registrado en {self.get_saving().name}.",
         )
         return redirect("savings:list")
 
@@ -248,12 +260,12 @@ class SavingMovementCreateView(LoginRequiredMixin, FormView):
         if movement.is_deposit:
             messages.success(
                 self.request,
-                f"Depósito de {format_currency(movement.amount)} registrado correctamente.",
+                f"Depósito de {format_currency(movement.amount, movement.saving.currency)} registrado correctamente.",
             )
         else:
             messages.success(
                 self.request,
-                f"Retiro de {format_currency(movement.amount)} registrado correctamente.",
+                f"Retiro de {format_currency(movement.amount, movement.saving.currency)} registrado correctamente.",
             )
 
         return redirect("savings:detail", pk=self.get_saving().pk)

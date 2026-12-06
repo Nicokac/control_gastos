@@ -7,7 +7,7 @@
 
 {% block content %}
 <!-- Header -->
-<div class="d-flex justify-content-between align-items-center mb-4">
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
     <div>
         <h1 class="h3 mb-0">Dashboard</h1>
         <div class="d-flex align-items-center gap-2 mt-1">
@@ -53,7 +53,7 @@
     <div class="d-flex align-items-center gap-2">
         <i class="bi bi-piggy-bank fs-4"></i>
         <span>
-            Te sobraron <strong>{{ rollover_suggestion.formatted_amount }}</strong> en
+            Te sobraron <strong class="sensitive-amount">{{ rollover_suggestion.formatted_amount }}</strong> en
             {{ rollover_suggestion.period_start|date:"F Y" }} — ¿querés destinarlo a una meta de ahorro
             o usarlo este período? Si lo usás, se suma como ingreso disponible de este mes.
         </span>
@@ -144,12 +144,12 @@
                 <div class="row align-items-center">
                     <div class="col-md-4">
                         <div class="d-flex align-items-center gap-3">
-                            <div class="{% if balance_is_positive %}bg-primary{% else %}bg-warning{% endif %} bg-opacity-10 rounded p-2">
-                                <i class="bi bi-wallet2 {% if balance_is_positive %}text-primary{% else %}text-warning{% endif %} fs-3"></i>
+                            <div class="{% if balance_is_positive %}bg-primary{% else %}bg-danger{% endif %} bg-opacity-10 rounded p-2">
+                                <i class="bi bi-wallet2 {% if balance_is_positive %}text-primary{% else %}text-danger{% endif %} fs-3"></i>
                             </div>
                             <div>
                                 <p class="text-muted mb-0">Balance</p>
-                                <h2 class="{% if balance_is_positive %}text-primary{% else %}text-warning{% endif %} mb-0 fw-bold" style="font-size: 2rem;">
+                                <h2 class="{% if balance_is_positive %}text-primary{% else %}text-danger{% endif %} mb-0 fw-bold" style="font-size: 2rem;">
                                     {{ balance|sensitive_currency }}
                                 </h2>
                             </div>
@@ -185,6 +185,9 @@
                                 · Te quedan {{ balance|sensitive_currency }}
                             </small>
                         </div>
+                        {% if savings_deposits_total > 0 %}
+                        <small class="text-muted d-block mt-1">Ya descuenta {{ savings_deposits_total|sensitive_currency }} que guardaste en tus metas este mes.</small>
+                        {% endif %}
                         {% if projection_available %}
                         <div class="mt-2 pt-2 border-top d-flex align-items-center gap-2 flex-wrap" style="font-size:0.82rem">
                             <i class="bi bi-graph-up text-secondary"></i>
@@ -192,12 +195,12 @@
                                 <i class="bi bi-question-circle" role="button" tabindex="0"
                                    aria-label="Cómo se calcula la proyección"
                                    data-bs-toggle="tooltip"
-                                   data-bs-title="Lo que ya gastaste, más tu gasto variable promedio por día multiplicado por los días que faltan, más los gastos fijos que todavía no pagaste este período. Para el promedio diario no se cuentan los pagos puntuales grandes (más del 20 % de tu gasto variable, como el resumen de la tarjeta): se suman una sola vez. Los fijos sin monto cargado no se suman."></i>:
+                                   data-bs-title="Lo que ya gastaste, más tu gasto variable promedio por día multiplicado por los días que faltan, más los gastos fijos que todavía no pagaste este período. Para el promedio diario no se cuentan los pagos puntuales grandes (más del 20 % de tu gasto variable, como el resumen de la tarjeta): se suman una sola vez. Los fijos sin monto cargado no se suman. Al resultado se le resta lo que ya guardaste en tus metas, igual que al balance."></i>:
                             </span>
                             <span class="fw-semibold {% if projected_balance >= 0 %}text-success{% else %}text-danger{% endif %}">
-                                {{ projected_balance|sensitive_currency }}
+                                {{ projected_balance|sensitive_whole_currency }}
                             </span>
-                            <span class="text-muted">(gastos estimados {{ projected_expense|sensitive_currency }})</span>
+                            <span class="text-muted">(gastos estimados {{ projected_expense|sensitive_whole_currency }})</span>
                         </div>
                         {% endif %}
                         {% else %}
@@ -213,7 +216,7 @@
 <!-- KPI Cards -->
 <div class="row g-4 mb-4">
     <!-- Gastos -->
-    <div class="col-md-4">
+    <div class="col-lg-4">
         <a href="{% url 'expenses:list' %}?month={{ current_month }}&year={{ current_year }}" class="text-decoration-none">
         <div class="card border-danger h-100 card-hover">
             <div class="card-body" style="padding: 1.25rem 1.5rem;">
@@ -237,7 +240,7 @@
                         <i class="bi bi-arrow-down"></i> {{ expense_variation }}%
                     </span>
                     {% endif %}
-                    <small class="text-muted ms-1">vs {{ prev_month_name }}</small>
+                    <small class="text-muted ms-1">vs {% if comparison_partial %}mismos días de {% endif %}{{ prev_month_name }}</small>
                     {% endif %}
                     {% if income_total > 0 %}
                     <small class="text-muted d-block mt-1">{{ expense_percentage|floatformat:1 }}% de tus ingresos</small>
@@ -249,7 +252,7 @@
     </div>
 
     <!-- Ingresos -->
-    <div class="col-md-4">
+    <div class="col-lg-4">
         <a href="{% url 'income:list' %}?month={{ current_month }}&year={{ current_year }}" class="text-decoration-none">
         <div class="card border-success h-100 card-hover">
             <div class="card-body" style="padding: 1.25rem 1.5rem;">
@@ -267,14 +270,14 @@
                     <span class="badge bg-success">
                         <i class="bi bi-arrow-up"></i> +{{ income_variation }}%
                     </span>
-                    <small class="text-muted ms-1">vs {{ prev_month_name }}</small>
+                    <small class="text-muted ms-1">vs {% if comparison_partial %}mismos días de {% endif %}{{ prev_month_name }}</small>
                     {% elif income_variation < 0 %}
                     <span class="badge bg-danger">
                         <i class="bi bi-arrow-down"></i> {{ income_variation }}%
                     </span>
-                    <small class="text-muted ms-1">vs {{ prev_month_name }}</small>
+                    <small class="text-muted ms-1">vs {% if comparison_partial %}mismos días de {% endif %}{{ prev_month_name }}</small>
                     {% elif prev_income_total > 0 %}
-                    <small class="text-muted">Sin variación vs {{ prev_month_name }}</small>
+                    <small class="text-muted">Sin variación vs {% if comparison_partial %}mismos días de {% endif %}{{ prev_month_name }}</small>
                     {% endif %}
                 </div>
             </div>
@@ -283,14 +286,17 @@
     </div>
 
     <!-- Ahorro -->
-    <div class="col-md-4">
+    <div class="col-lg-4">
         <a href="{% url 'savings:list' %}" class="text-decoration-none">
         <div class="card border-info h-100 card-hover">
             <div class="card-body" style="padding: 1.25rem 1.5rem;">
                 <div class="d-flex justify-content-between align-items-start">
                     <div>
                         <p class="text-muted mb-1">Ahorro acumulado</p>
-                        <h3 class="text-info mb-0 fw-semibold" style="font-size: 1.6rem;">{{ savings_total_current|sensitive_currency }}</h3>
+                        <h3 class="text-info-emphasis mb-0 fw-semibold" style="font-size: 1.6rem;">{{ savings_total_current|sensitive_currency }}</h3>
+                        {% if savings_usd_target > 0 %}
+                        <div class="text-info-emphasis fw-semibold">+ {{ savings_usd_current|sensitive_currency:"USD" }}</div>
+                        {% endif %}
                     </div>
                     <div class="bg-info bg-opacity-10 rounded p-2">
                         <i class="bi bi-piggy-bank text-info fs-4"></i>
@@ -301,7 +307,7 @@
                     <div class="progress mb-1" style="height: 4px;">
                         <div class="progress-bar bg-info" style="width: {{ savings_progress }}%;"></div>
                     </div>
-                    <small class="text-muted">{{ savings_progress }}% de {{ savings_total_target|sensitive_currency }} · {{ savings_count }} meta{{ savings_count|pluralize }}</small>
+                    <small class="text-muted">{% if savings_total_target > 0 %}{{ savings_progress }}% de {{ savings_total_target|sensitive_currency }}{% if savings_usd_target > 0 %} y {{ savings_usd_target|sensitive_currency:"USD" }}{% endif %}{% else %}Meta de {{ savings_usd_target|sensitive_currency:"USD" }}{% endif %} · {{ savings_count }} meta{{ savings_count|pluralize }}</small>
                     {% else %}
                     <small class="text-muted">Sin metas activas</small>
                     {% endif %}

@@ -41,3 +41,12 @@ def sensitive_currency(value, currency_code="ARS"):
     from django.utils.html import format_html
 
     return format_html('<span class="sensitive-amount">{}</span>', currency(value, currency_code))
+
+
+@register.filter(name="sensitive_whole_currency", is_safe=True)
+def sensitive_whole_currency(value, currency_code="ARS"):
+    """|sensitive_currency sin centavos, para estimaciones en pesos enteros."""
+    from django.utils.html import format_html
+
+    whole = currency(value, currency_code).removesuffix(",00")
+    return format_html('<span class="sensitive-amount">{}</span>', whole)

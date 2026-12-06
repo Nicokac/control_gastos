@@ -254,6 +254,11 @@ function initCategorySearch() {
             });
             if (group) group.style.display = anyVisible ? '' : 'none';
         });
+        const empty = document.getElementById('category-search-empty');
+        if (empty) {
+            const anyMatch = [...document.querySelectorAll('.category-btn')].some(b => b.style.display !== 'none');
+            empty.style.display = anyMatch ? 'none' : '';
+        }
     }
 
     input.addEventListener('input', function () {

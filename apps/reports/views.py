@@ -2,8 +2,8 @@
 Vistas para dashboard y reportes.
 """
 
-from datetime import datetime, time
-from decimal import Decimal
+from datetime import datetime, time, timedelta
+from decimal import ROUND_HALF_UP, Decimal
 
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.db.models import Count, Q, Sum
@@ -12,6 +12,7 @@ from django.urls import reverse
 from django.utils import timezone
 from django.views.generic import TemplateView
 
+from apps.core.constants import Currency
 from apps.core.utils import (
     DONUT_OTHERS_COLOR,
     get_expense_projection,
@@ -24,7 +25,7 @@ from apps.core.utils import (
 from apps.expenses.models import Expense
 from apps.income.models import Income
 from apps.savings.models import MovementType, Saving, SavingMovement, SavingStatus
-from apps.savings.services import get_or_create_rollover_suggestion
+from apps.savings.services import deposits_in_ars, get_or_create_rollover_suggestion
 
 from .insights import build_monthly_insights
 
@@ -131,6 +132,11 @@ class DashboardView(LoginRequiredMixin, TemplateView):
         context.update(self._get_expense_distribution(user, selected_month, selected_year))
         context.update(self._get_monthly_evolution(user, selected_month, selected_year))
         context.update(get_expense_projection(user, selected_month, selected_year))
+        if context["projection_available"]:
+            # El balance de esta pantalla descuenta lo depositado en metas; la proyección también.
+            context["projected_balance"] = (
+                context["projected_balance"] - context["savings_deposits_total"]
+            ).quantize(Decimal("1"), rounding=ROUND_HALF_UP)
         context["monthly_insights"] = build_monthly_insights(
             user, selected_month, selected_year, today
         )
@@ -160,6 +166,11 @@ class DashboardView(LoginRequiredMixin, TemplateView):
         from apps.core.utils import get_financial_period as _gfp
 
         prev_start, prev_end = _gfp(prev_month, prev_year, start_day)
+        # Con el período en curso se compara contra los mismos días del anterior, no el mes entero.
+        today = timezone.localdate()
+        comparison_partial = cur_start <= today < cur_end
+        if comparison_partial:
+            prev_end = min(prev_start + (today - cur_start) + timedelta(days=1), prev_end)
 
         # Query 1: Gastos (mes actual + anterior)
         expense_data = (
@@ -199,8 +210,8 @@ class DashboardView(LoginRequiredMixin, TemplateView):
             type=MovementType.DEPOSIT,
             date__gte=cur_start,
             date__lt=cur_end,
-        ).aggregate(total=Sum("amount"))
-        savings_deposits_total = savings_deposits_data["total"] or Decimal("0")
+        )
+        savings_deposits_total = deposits_in_ars(savings_deposits_data)[()]
 
         # Balance (ingresos - gastos - ahorro)
         balance = income_total - expense_total - savings_deposits_total
@@ -238,6 +249,7 @@ class DashboardView(LoginRequiredMixin, TemplateView):
             "income_variation": income_variation,
             "prev_income_total": prev_income_total,
             "prev_month_name": get_month_name(prev_month),
+            "comparison_partial": comparison_partial,
         }
 
     def _get_savings_data(self, user):
@@ -250,13 +262,13 @@ class DashboardView(LoginRequiredMixin, TemplateView):
         month_end = timezone.make_aware(datetime.combine(month_end_date, time.min))
 
         # Query 1: Aggregates (totales + count completed) en una sola query
+        active_ars = Q(status=SavingStatus.ACTIVE, currency=Currency.ARS)
+        active_usd = Q(status=SavingStatus.ACTIVE, currency=Currency.USD)
         aggregates = Saving.objects.filter(user=user).aggregate(
-            total_target=Sum(
-                "target_amount", filter=Q(status=SavingStatus.ACTIVE), default=Decimal("0")
-            ),
-            total_current=Sum(
-                "current_amount", filter=Q(status=SavingStatus.ACTIVE), default=Decimal("0")
-            ),
+            total_target=Sum("target_amount", filter=active_ars, default=Decimal("0")),
+            total_current=Sum("current_amount", filter=active_ars, default=Decimal("0")),
+            usd_target=Sum("target_amount", filter=active_usd, default=Decimal("0")),
+            usd_current=Sum("current_amount", filter=active_usd, default=Decimal("0")),
             active_count=Count("pk", filter=Q(status=SavingStatus.ACTIVE)),
             completed_this_month=Count(
                 "pk",
@@ -273,6 +285,10 @@ class DashboardView(LoginRequiredMixin, TemplateView):
 
         if total_target > 0:
             overall_progress = round((total_current / total_target) * 100, 1)
+        elif aggregates["usd_target"] > 0:
+            overall_progress = round(
+                (aggregates["usd_current"] / aggregates["usd_target"]) * 100, 1
+            )
         else:
             overall_progress = 0
 
@@ -294,6 +310,8 @@ class DashboardView(LoginRequiredMixin, TemplateView):
             "savings_count": aggregates["active_count"],
             "savings_total_target": total_target,
             "savings_total_current": total_current,
+            "savings_usd_target": aggregates["usd_target"],
+            "savings_usd_current": aggregates["usd_current"],
             "savings_progress": overall_progress,
             "savings_completed_month": aggregates["completed_this_month"],
             "top_savings": top_savings,
@@ -458,15 +476,19 @@ class DashboardView(LoginRequiredMixin, TemplateView):
             Income.objects.filter(user=user, date__gte=range_start, date__lt=range_end),
             "amount_ars",
         )
-        savings_by_month = by_month(
-            SavingMovement.objects.filter(
-                saving__user=user,
-                type=MovementType.DEPOSIT,
-                date__gte=range_start,
-                date__lt=range_end,
-            ),
-            "amount",
-        )
+        savings_by_month = {
+            key: float(total)
+            for key, total in deposits_in_ars(
+                SavingMovement.objects.filter(
+                    saving__user=user,
+                    type=MovementType.DEPOSIT,
+                    date__gte=range_start,
+                    date__lt=range_end,
+                ),
+                "date__year",
+                "date__month",
+            ).items()
+        }
 
         crosses_year = periods[0][0] != periods[-1][0]
         return _evolution_context(
@@ -801,15 +823,18 @@ def _build_annual_data(user, year):
         .values("date__month")
         .annotate(total=Sum("amount_ars"))
     )
-    savings_qs = (
-        SavingMovement.objects.filter(saving__user=user, type=MovementType.DEPOSIT, date__year=year)
-        .values("date__month")
-        .annotate(total=Sum("amount"))
-    )
+    savings_by_month = {
+        month: total
+        for (month,), total in deposits_in_ars(
+            SavingMovement.objects.filter(
+                saving__user=user, type=MovementType.DEPOSIT, date__year=year
+            ),
+            "date__month",
+        ).items()
+    }
 
     expense_by_month = {row["date__month"]: D(str(row["total"])) for row in expenses_qs}
     income_by_month = {row["date__month"]: D(str(row["total"])) for row in incomes_qs}
-    savings_by_month = {row["date__month"]: D(str(row["total"])) for row in savings_qs}
 
     rows = []
     for m in range(1, 13):

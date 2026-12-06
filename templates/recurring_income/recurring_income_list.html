@@ -4,7 +4,7 @@
 {% block title %}Ingresos Fijos - Control de Gastos{% endblock %}
 
 {% block content %}
-<div class="d-flex justify-content-between align-items-center mb-4">
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
     <div class="d-flex align-items-center gap-2">
         <button id="back-btn" class="btn btn-outline-secondary btn-sm d-none">
             <i class="bi bi-arrow-left"></i> Volver
@@ -57,10 +57,10 @@
         <table class="table table-hover mb-0">
             <thead class="table-light">
                 <tr>
-                    <th>Estado</th>
+                    <th class="d-none d-lg-table-cell">Estado</th>
                     <th>Nombre</th>
-                    <th>Categoría</th>
-                    <th class="text-center">Día esperado</th>
+                    <th class="d-none d-lg-table-cell">Categoría</th>
+                    <th class="text-center d-none d-lg-table-cell">Día esperado</th>
                     <th class="text-end">Último cobro</th>
                     <th class="text-center col-actions">Acciones</th>
                 </tr>
@@ -68,24 +68,18 @@
             <tbody>
                 {% for item in items %}
                 <tr class="{% if not item.rec.is_active %}opacity-50{% endif %}">
-                    <td class="text-center" style="width:40px">
-                        {% if not item.rec.is_active %}
-                            <i class="bi bi-pause-circle text-secondary" data-bs-toggle="tooltip" data-bs-title="Inactivo"></i>
-                        {% elif item.status == 'collected' %}
-                            <i class="bi bi-check-circle-fill text-success" data-bs-toggle="tooltip" data-bs-title="Cobrado este mes"></i>
-                        {% elif item.status == 'overdue' %}
-                            <i class="bi bi-exclamation-circle-fill text-warning" data-bs-toggle="tooltip" data-bs-title="Pendiente de cobro"></i>
-                        {% else %}
-                            <i class="bi bi-clock text-secondary" data-bs-toggle="tooltip" data-bs-title="Próximo a cobrar"></i>
-                        {% endif %}
+                    <td class="text-center d-none d-lg-table-cell" style="width:40px">
+                        {% include "recurring_income/_status_icon.html" %}
                     </td>
                     <td>
-                        <span class="fw-semibold">{{ item.rec.name }}</span>
+                        <span class="d-lg-none me-1">{% include "recurring_income/_status_icon.html" %}</span>
+                        <a href="{% url 'recurring_income:update' item.rec.pk %}" class="fw-semibold text-body text-decoration-none">{{ item.rec.name }}</a>
+                        <small class="text-muted d-block d-lg-none">día {{ item.rec.expected_day }} · {{ item.rec.category.name }}</small>
                         {% if item.rec.notes %}
                         <br><small class="text-muted">{{ item.rec.notes }}</small>
                         {% endif %}
                     </td>
-                    <td>
+                    <td class="d-none d-lg-table-cell">
                         {% if item.rec.category.parent %}
                         <small class="text-muted d-block" style="font-size:0.7rem">{{ item.rec.category.parent.name }}</small>
                         {% endif %}
@@ -95,7 +89,7 @@
                             {{ item.rec.category.name }}
                         </span>
                     </td>
-                    <td class="text-center">
+                    <td class="text-center d-none d-lg-table-cell">
                         <span class="badge bg-secondary-subtle text-secondary-emphasis border">día {{ item.rec.expected_day }}</span>
                     </td>
                     <td class="text-end text-nowrap">
@@ -116,7 +110,7 @@
                             </a>
                             {% endif %}
                             <a href="{% url 'recurring_income:update' item.rec.pk %}"
-                               class="btn btn-outline-primary"
+                               class="btn btn-outline-primary d-none d-lg-inline-block"
                                title="Editar">
                                 <i class="bi bi-pencil"></i>
                             </a>

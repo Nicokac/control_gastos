@@ -2586,6 +2586,18 @@ Hoy los gastos compartidos son solo del hogar del usuario (`HouseholdMember`, DT
 
 **Relación con DT-059:** DT-059 plantea balances y liquidación dentro del hogar. Conviene diseñar las dos juntas: el hogar podría ser un grupo más, con la misma lógica de balances.
 
+
+---
+
+### DT-123 — Categorías como tarjetas en Nuevo gasto compartido
+
+**Estado:** ⏳ Pendiente
+
+En Nuevo gasto la categoría se elige con tarjetas agrupadas por categoría padre, con buscador y link para crear una nueva (`templates/expenses/expense_form.html` + `static/js/transaction_form.js`). En Nuevo gasto compartido sigue siendo un `<select>` (`{{ form.category }}` en `templates/shared_expenses/shared_expense_form.html`).
+
+**Why:** hallazgo 14 de la revisión de UX con Lucas y Caro (`docs/ux_reviews/2026-12-06-web-lucas-caro.md`): quien usa los dos formularios encuentra dos formas distintas de hacer lo mismo. En v1.41.3 se resolvió la otra mitad (moneda ARS/USD, categorías sin "(Gasto)", monto grande) y esta quedó afuera porque necesita más cambios que un ajuste visual.
+
+**Camino de resolución:** que la vista de compartidos pase al contexto las categorías agrupadas igual que la de gastos y que el template use el mismo bloque de tarjetas, sacándolo a un parcial compartido por los formularios de gasto, ingreso y gasto compartido. Revisar que `transaction_form.js` no dependa de otros campos del formulario de gasto antes de cargarlo en compartidos. Cubrir con tests que el formulario compartido muestre las tarjetas y que guarde la categoría elegida.
 ---
 
 ## D-022 — Reglas de categorización

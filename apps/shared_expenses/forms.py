@@ -6,7 +6,7 @@ from django import forms
 from django.utils import timezone
 
 from apps.categories.models import Category
-from apps.core.constants import CategoryType
+from apps.core.constants import CategoryType, Currency
 from apps.core.forms import CurrencyFormMixin
 
 from .models import HouseholdMember, SharedExpense
@@ -65,7 +65,7 @@ class SharedExpenseForm(CurrencyFormMixin, forms.ModelForm):
                     "autofocus": True,
                 }
             ),
-            "currency": forms.Select(attrs={"class": "form-select"}),
+            "currency": forms.Select(attrs={"class": "form-select currency-select"}),
             "date": forms.DateInput(
                 attrs={"class": "form-control", "type": "date"}, format="%Y-%m-%d"
             ),
@@ -90,6 +90,9 @@ class SharedExpenseForm(CurrencyFormMixin, forms.ModelForm):
             self.fields["category"].queryset = Category.get_expense_categories(user)
             self.fields["paid_by"].queryset = HouseholdMember.objects.filter(user=user)
 
+        # Mismos nombres que en Nuevo gasto: "ARS"/"USD" y la categoría sin "(Gasto)".
+        self.fields["currency"].choices = [(c.value, c.value) for c in Currency]
+        self.fields["category"].label_from_instance = lambda category: category.name
         self.fields["category"].widget.attrs["class"] = "form-select"
         self.fields["category"].empty_label = "-- Seleccionar categoría --"
         self.fields["paid_by"].widget.attrs["class"] = "form-select"

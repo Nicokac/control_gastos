@@ -21,7 +21,7 @@
     <!-- flatpickr: selector de fecha en español (DT-109) -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr@4.6.13/dist/flatpickr.min.css" integrity="sha384-RkASv+6KfBMW9eknReJIJ6b3UnjKOKC5bOUaNgIY778NFbQ8MtWq9Lr/khUgqtTt" crossorigin="anonymous"> <!-- pragma: allowlist secret -->
     <!-- Custom CSS -->
-    <link rel="stylesheet" href="{% static 'css/main.css' %}">
+    <link rel="stylesheet" href="{% static 'css/main.css' %}?v={{ APP_VERSION }}">
     {% block extra_css %}{% endblock %}
 </head>
 <body>
@@ -40,7 +40,7 @@
     {% include 'components/play_banner.html' %}
     <div class="app-layout">
         {% include 'components/sidebar.html' %}
-        <main class="app-main app-main--with-sidebar px-md-4 py-4" id="appMain">
+        <main class="app-main app-main--with-sidebar px-3 px-md-4 py-4" id="appMain">
             {% block content %}{% endblock %}
             {% block footer %}{% include 'components/footer.html' %}{% endblock footer %}
         </main>
@@ -83,7 +83,9 @@
     <!-- Aviso de novedades (DT-068) — el JS decide si se muestra, según localStorage -->
     {% if user.is_authenticated and LATEST_RELEASE %}
     <div class="modal fade" id="whatsNewModal" tabindex="-1" aria-labelledby="whatsNewModalLabel" aria-hidden="true"
-         data-version="{{ LATEST_RELEASE.version }}">
+         data-version="{{ LATEST_RELEASE.version }}"
+         data-new-account="{{ user.has_seen_tour|yesno:'0,1' }}"
+         data-android-only="{{ LATEST_RELEASE.android_only|yesno:'1,0' }}">
         <div class="modal-dialog modal-dialog-centered">
             <div class="modal-content">
                 <div class="modal-header">

@@ -469,7 +469,7 @@ form#incomeForm .category-btn:hover .btn {
 /* Icon selector */
 .icon-grid {
     display: grid;
-    grid-template-columns: repeat(6, 1fr);
+    grid-template-columns: repeat(auto-fill, minmax(44px, 1fr));
     gap: 0.5rem;
 }
 
@@ -568,7 +568,7 @@ form#incomeForm .category-btn:hover .btn {
     visibility: hidden;
 }
 .progress-bar-thin { height: 8px; }
-.col-actions { width: 120px; }
+@media (min-width: 992px) { .col-actions { width: 120px; } }
 .currency-select { max-width: 100px; }
 .input-group-amount { max-width: 150px; }
 .toast-container-fixed { z-index: 1100; }
@@ -693,4 +693,42 @@ form#incomeForm .category-btn:hover .btn {
 body.amounts-hidden .sensitive-amount {
     filter: blur(6px);
     user-select: none;
+}
+
+/* Gastos compartidos: anchos de planilla solo en pantallas grandes; en el celular la
+   tabla se ajusta al contenido y los montos no se parten. */
+@media (min-width: 992px) {
+    .shared-amount-col { width: 130px; }
+    .shared-actions-col { width: 80px; }
+    .shared-total-col { border-left: var(--bs-border-width) solid var(--bs-border-color); }
+}
+
+/* El botón flotante no tapa el final de la página (pie y últimos links) en el celular. */
+@media (max-width: 767.98px) {
+    .app-main--with-sidebar { padding-bottom: 6rem !important; }
+}
+
+/* Deja que un hijo flex se achique por debajo de su contenido (la usan las últimas transacciones). */
+.min-width-0 { min-width: 0; }
+
+/* Pantallas de 320 px: las listas entran sin deslizar de costado. */
+@media (max-width: 575.98px) {
+    .app-main .table { font-size: 0.875rem; }
+    .app-main .table > :not(caption) > * > * { padding: 0.5rem 0.3rem; }
+}
+
+/* Barra superior en celulares muy angostos: el nombre se achica antes que partir la barra. */
+@media (max-width: 374.98px) {
+    .navbar > .container-fluid { flex-wrap: nowrap; }
+    .navbar-brand { font-size: 1rem; margin-right: 0.5rem; }
+}
+
+/* Monto del formulario en celulares: que un monto de seis cifras entre sin cortarse. */
+@media (max-width: 575.98px) {
+    .amount-input input { font-size: 1.5rem; padding: 0.5rem 0.5rem; }
+    .amount-input .currency-select { max-width: 84px; }
+}
+@media (max-width: 374.98px) {
+    .amount-input input { font-size: 1.1rem; }
+    .amount-input .input-group-text { font-size: 1.25rem !important; padding: 0.375rem 0.5rem; }
 }

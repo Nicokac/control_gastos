@@ -5,7 +5,7 @@
 {% block title %}Gastos - Control de Gastos{% endblock %}
 
 {% block content %}
-<div class="d-flex justify-content-between align-items-center mb-4">
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
     <div class="d-flex align-items-center gap-2">
         <button id="back-btn" class="btn btn-outline-secondary btn-sm d-none">
             <i class="bi bi-arrow-left"></i> Volver
@@ -30,8 +30,15 @@
 
 {% if recurring_suggestion %}{% include 'recurring/_suggestion_banner.html' %}{% endif %}
 
-<!-- Filtros -->
+<!-- Filtros: en el celular arrancan plegados para que la lista se vea sin scrollear -->
 <div class="card mb-4">
+    <button class="btn btn-link text-decoration-none text-body d-md-none d-flex align-items-center justify-content-between w-100 px-3 py-2"
+            type="button" data-bs-toggle="collapse" data-bs-target="#expenseFilters"
+            aria-expanded="{% if filters_active %}true{% else %}false{% endif %}" aria-controls="expenseFilters">
+        <span><i class="bi bi-funnel me-2"></i>Buscar y filtrar{% if filters_active %} <span class="badge bg-primary ms-1">activos</span>{% endif %}</span>
+        <i class="bi bi-chevron-down"></i>
+    </button>
+    <div class="collapse d-md-block{% if filters_active %} show{% endif %}" id="expenseFilters">
     <div class="card-body">
         <form method="get" class="row g-3 align-items-end">
             <div class="col-md-3">
@@ -84,6 +91,7 @@
         </form>
 
     </div>
+    </div>
 </div>
 
 <!-- Resumen -->
@@ -100,7 +108,7 @@
                     <i class="bi bi-chevron-down me-1 summary-chevron" style="transition:transform .2s"></i>Ver resumen
                 </a>
                 {% endif %}
-                <span class="h4 mb-0 text-danger">{{ total|currency }}</span>
+                <span class="h4 mb-0 text-danger text-nowrap">{{ total|currency }}</span>
             </div>
         </div>
         {% if group_summary or payment_method_summary %}
@@ -207,8 +215,8 @@
                     {% sort_url "category" as url_category %}
                     {% sort_url "description" as url_description %}
                     {% sort_url "amount" as url_amount %}
-                    <th><a href="{{ url_date }}" class="text-decoration-none text-body d-flex align-items-center gap-1">Fecha{% if order_by == "date" %}<i class="bi bi-chevron-{% if order_dir == 'asc' %}up{% else %}down{% endif %} text-muted" style="font-size:0.7rem"></i>{% endif %}</a></th>
-                    <th><a href="{{ url_category }}" class="text-decoration-none text-body d-flex align-items-center gap-1">Categoría{% if order_by == "category" %}<i class="bi bi-chevron-{% if order_dir == 'asc' %}up{% else %}down{% endif %} text-muted" style="font-size:0.7rem"></i>{% endif %}</a></th>
+                    <th class="d-none d-lg-table-cell"><a href="{{ url_date }}" class="text-decoration-none text-body d-flex align-items-center gap-1">Fecha{% if order_by == "date" %}<i class="bi bi-chevron-{% if order_dir == 'asc' %}up{% else %}down{% endif %} text-muted" style="font-size:0.7rem"></i>{% endif %}</a></th>
+                    <th class="d-none d-lg-table-cell"><a href="{{ url_category }}" class="text-decoration-none text-body d-flex align-items-center gap-1">Categoría{% if order_by == "category" %}<i class="bi bi-chevron-{% if order_dir == 'asc' %}up{% else %}down{% endif %} text-muted" style="font-size:0.7rem"></i>{% endif %}</a></th>
                     <th><a href="{{ url_description }}" class="text-decoration-none text-body d-flex align-items-center gap-1">Descripción{% if order_by == "description" %}<i class="bi bi-chevron-{% if order_dir == 'asc' %}up{% else %}down{% endif %} text-muted" style="font-size:0.7rem"></i>{% endif %}</a></th>
                     <th class="text-end"><a href="{{ url_amount }}" class="text-decoration-none text-body d-flex align-items-center justify-content-end gap-1">Monto{% if order_by == "amount" %}<i class="bi bi-chevron-{% if order_dir == 'asc' %}up{% else %}down{% endif %} text-muted" style="font-size:0.7rem"></i>{% endif %}</a></th>
                     <th class="text-center col-actions">Acciones</th>
@@ -217,10 +225,10 @@
             <tbody>
                 {% for expense in expenses %}
                 <tr>
-                    <td class="text-nowrap">
+                    <td class="text-nowrap d-none d-lg-table-cell">
                         <small class="text-muted">{{ expense.date|date:"d M Y" }}</small>
                     </td>
-                    <td>
+                    <td class="d-none d-lg-table-cell">
                         {% if expense.category.parent %}
                         <small class="text-muted d-block" style="font-size:0.7rem">{{ expense.category.parent.name }}</small>
                         {% endif %}
@@ -235,6 +243,7 @@
                         <a href="{% url 'expenses:detail' expense.pk %}" class="text-decoration-none">
                             {{ expense.description }}
                         </a>
+                        <small class="text-muted d-block d-lg-none">{{ expense.date|date:"d/m" }} · {{ expense.category.name }}</small>
                         {% if expense.payment_method %}
                         <br><small class="text-muted">{{ expense.get_payment_method_display }}</small>
                         {% endif %}
@@ -253,7 +262,7 @@
                                 <i class="bi bi-pencil"></i>
                             </a>
                             <a href="{% url 'expenses:create' %}?duplicate={{ expense.pk }}"
-                               class="btn btn-outline-secondary"
+                               class="btn btn-outline-secondary d-none d-lg-inline-block"
                                title="Duplicar">
                                 <i class="bi bi-copy"></i>
                             </a>

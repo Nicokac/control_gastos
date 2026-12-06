@@ -12,6 +12,7 @@ from django.http import HttpResponseRedirect, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse_lazy
 from django.utils import timezone
+from django.utils.http import url_has_allowed_host_and_scheme
 from django.views import View
 from django.views.generic import CreateView, DeleteView, ListView, UpdateView
 
@@ -143,9 +144,22 @@ class CategoryCreateView(LoginRequiredMixin, UserFormKwargsMixin, CreateView):
             form.instance.user = self.request.user
         return form
 
+    def _get_next_url(self):
+        """Vuelta al formulario desde donde se pidió crear la categoría (ej: Nuevo gasto)."""
+        url = self.request.POST.get("next") or self.request.GET.get("next")
+        if url and url_has_allowed_host_and_scheme(
+            url, allowed_hosts={self.request.get_host()}, require_https=self.request.is_secure()
+        ):
+            return url
+        return None
+
+    def get_success_url(self):
+        return self._get_next_url() or super().get_success_url()
+
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         context["is_edit"] = False
+        context["next_url"] = self._get_next_url()
         context["preset_parent"] = self._get_preset_parent()
         context["color_palette"] = CATEGORY_COLOR_CHOICES
         return context

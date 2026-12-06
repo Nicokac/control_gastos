@@ -181,6 +181,10 @@ class ExpenseListView(UserOwnedListView):
             form_data = {"month": today.month, "year": today.year}
 
         context["filter_form"] = ExpenseFilterForm(form_data, user=self.request.user)
+        context["filters_active"] = any(
+            self.request.GET.get(key)
+            for key in ("q", "month", "year", "category", "subcategory", "payment_method")
+        )
         suggestions = find_recurring_suggestions(self.request.user)
         context["recurring_suggestion"] = suggestions[0] if suggestions else None
         context["has_active_filters"] = any(

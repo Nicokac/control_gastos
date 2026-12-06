@@ -4,7 +4,7 @@
 {% block title %}Ahorro - Control de Gastos{% endblock %}
 
 {% block content %}
-<div class="d-flex justify-content-between align-items-center mb-4">
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
     <div class="d-flex align-items-center gap-2">
         <button id="back-btn" class="btn btn-outline-secondary btn-sm d-none">
             <i class="bi bi-arrow-left"></i> Volver
@@ -24,19 +24,22 @@
         <div class="row text-center">
             <div class="col-md-3">
                 <p class="text-muted mb-1 small">Objetivo Total</p>
-                <h4 class="text-info mb-0">{{ summary.total_target|currency }}</h4>
+                <h4 class="text-info-emphasis mb-0">{{ summary.total_target|currency }}</h4>
+                {% if summary.usd_target %}<div class="text-info-emphasis fw-semibold">+ {{ summary.usd_target|currency:"USD" }}</div>{% endif %}
             </div>
             <div class="col-md-3">
                 <p class="text-muted mb-1 small">Ahorrado</p>
-                <h4 class="text-success mb-0">{{ summary.total_current|currency }}</h4>
+                <h4 class="text-success-emphasis mb-0">{{ summary.total_current|currency }}</h4>
+                {% if summary.usd_target %}<div class="text-success-emphasis fw-semibold">+ {{ summary.usd_current|currency:"USD" }}</div>{% endif %}
             </div>
             <div class="col-md-3">
                 <p class="text-muted mb-1 small">Restante</p>
-                <h4 class="text-warning mb-0">{{ summary.total_remaining|currency }}</h4>
+                <h4 class="text-warning-emphasis mb-0">{{ summary.total_remaining|currency }}</h4>
+                {% if summary.usd_target %}<div class="text-warning-emphasis fw-semibold">+ {{ summary.usd_remaining|currency:"USD" }}</div>{% endif %}
             </div>
             <div class="col-md-3">
                 <p class="text-muted mb-1 small">Progreso Global</p>
-                <h4 class="text-info mb-0">{{ summary.overall_progress|floatformat:1 }}%</h4>
+                <h4 class="text-info-emphasis mb-0">{{ summary.overall_progress|floatformat:1 }}%</h4>
             </div>
         </div>
         <div class="progress mt-3 progress-bar-thin">
@@ -136,7 +139,7 @@
                 <div class="row text-center mb-3">
                     <div class="col-6 border-end">
                         <small class="text-muted d-block">Actual</small>
-                        <strong class="text-info">{{ saving.formatted_current }}</strong>
+                        <strong class="text-info-emphasis">{{ saving.formatted_current }}</strong>
                     </div>
                     <div class="col-6">
                         <small class="text-muted d-block">Objetivo</small>
