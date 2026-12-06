@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import '../../../core/providers/amounts_visibility_provider.dart';
 import '../../../core/theme/app_radius.dart';
 import '../../../core/theme/app_semantic_colors.dart';
 import '../../../core/utils/formatters.dart';
-import '../../../core/widgets/sensitive_text.dart';
 import '../../savings/providers/savings_provider.dart';
 
 class RolloverSuggestionBanner extends ConsumerWidget {
@@ -17,6 +17,9 @@ class RolloverSuggestionBanner extends ConsumerWidget {
     final color = context.semanticColors.savings;
     final periodStart = DateTime.tryParse(suggestion['period_start'] as String);
     final periodLabel = periodStart != null ? _monthYearLabel(periodStart) : '';
+    final amount = ref.watch(amountsHiddenProvider)
+        ? '••••••'
+        : formatArsString(suggestion['amount'] as String);
 
     return Container(
       padding: const EdgeInsets.all(14),
@@ -33,27 +36,23 @@ class RolloverSuggestionBanner extends ConsumerWidget {
               Icon(Icons.savings_outlined, size: 20, color: color),
               const SizedBox(width: 8),
               Expanded(
-                child: Wrap(
-                  children: [
-                    Text(
-                      'Te sobraron ',
-                      style: TextStyle(fontSize: 13, color: color),
-                    ),
-                    SensitiveText(
-                      formatArsString(suggestion['amount'] as String),
-                      style: TextStyle(
-                        fontSize: 13,
-                        fontWeight: FontWeight.bold,
-                        color: color,
+                // Un solo texto: con un Wrap, el resto de la frase saltaba de línea después del monto.
+                child: Text.rich(
+                  TextSpan(
+                    style: TextStyle(fontSize: 13, color: color),
+                    children: [
+                      const TextSpan(text: 'Te sobraron '),
+                      TextSpan(
+                        text: amount,
+                        style: const TextStyle(fontWeight: FontWeight.bold),
                       ),
-                    ),
-                    Text(
-                      periodLabel.isEmpty
-                          ? ' el período anterior. ¿Lo destinás a una meta o lo usás este mes? Si lo usás, se suma como ingreso disponible.'
-                          : ' en $periodLabel. ¿Lo destinás a una meta o lo usás este mes? Si lo usás, se suma como ingreso disponible.',
-                      style: TextStyle(fontSize: 13, color: color),
-                    ),
-                  ],
+                      TextSpan(
+                        text: periodLabel.isEmpty
+                            ? ' el período anterior. ¿Lo destinás a una meta o lo usás este mes? Si lo usás, se suma como ingreso disponible.'
+                            : ' en $periodLabel. ¿Lo destinás a una meta o lo usás este mes? Si lo usás, se suma como ingreso disponible.',
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ],
@@ -69,7 +68,10 @@ class RolloverSuggestionBanner extends ConsumerWidget {
                       borderRadius: BorderRadius.circular(AppRadius.small),
                     ),
                   ),
-                  child: const Text('Usar este mes'),
+                  child: const FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text('Usar este mes'),
+                  ),
                 ),
               ),
               const SizedBox(width: 8),
@@ -79,11 +81,15 @@ class RolloverSuggestionBanner extends ConsumerWidget {
                   style: ElevatedButton.styleFrom(
                     backgroundColor: color,
                     foregroundColor: Colors.white,
+                    padding: const EdgeInsets.symmetric(horizontal: 8),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(AppRadius.small),
                     ),
                   ),
-                  child: const Text('Destinar a una meta'),
+                  child: const FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text('Destinar a una meta'),
+                  ),
                 ),
               ),
             ],

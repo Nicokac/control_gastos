@@ -14,6 +14,11 @@ Future<void> maybeShowWhatsNewDialog(BuildContext context) async {
   final current = (await PackageInfo.fromPlatform()).version;
 
   if (seen == current) return;
+  // Instalación nueva: no hay novedades que contarle a quien recién empieza.
+  if (seen == null) {
+    await prefs.setString(_kWhatsNewSeenKey, current);
+    return;
+  }
   if (!context.mounted) return;
 
   await showDialog<void>(

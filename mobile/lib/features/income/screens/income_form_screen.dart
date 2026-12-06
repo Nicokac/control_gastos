@@ -59,6 +59,7 @@ class _IncomeFormScreenState extends ConsumerState<IncomeFormScreen> {
   }
 
   Future<void> _pickDate() async {
+    FocusManager.instance.primaryFocus?.unfocus();
     final picked = await showDatePicker(
       context: context,
       initialDate: _date,
@@ -80,6 +81,8 @@ class _IncomeFormScreenState extends ConsumerState<IncomeFormScreen> {
     required int? selectedId,
     required ValueChanged<int> onSelected,
   }) async {
+    // Desenfocar antes de abrir: así el formulario olvida el monto y al cerrar no reabre el teclado.
+    FocusManager.instance.primaryFocus?.unfocus();
     await showModalBottomSheet(
       context: context,
       isScrollControlled: true,
@@ -209,9 +212,8 @@ class _IncomeFormScreenState extends ConsumerState<IncomeFormScreen> {
                 prefixIcon: Icon(Icons.attach_money),
               ),
               items: const [
-                DropdownMenuItem(value: 'ARS', child: Text('Peso Argentino')),
-                DropdownMenuItem(
-                    value: 'USD', child: Text('Dólar Estadounidense')),
+                DropdownMenuItem(value: 'ARS', child: Text('ARS')),
+                DropdownMenuItem(value: 'USD', child: Text('USD')),
               ],
               onChanged: (v) => setState(() => _currency = v ?? 'ARS'),
             ),

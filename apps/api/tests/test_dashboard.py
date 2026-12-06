@@ -285,3 +285,64 @@ class TestDashboardInsightsEndpoint:
         headers = auth_header(client, other_user)
 
         assert client.get(self.url, **headers).json()["insights"] is None
+
+
+@pytest.mark.django_db
+class TestDashboardBalanceDescuentaAhorro:
+    url = "/api/v1/dashboard/"
+    today = date(2026, 5, 10)
+
+    @pytest.fixture(autouse=True)
+    def frozen(self, monkeypatch):
+        monkeypatch.setattr(timezone, "localdate", lambda: self.today)
+        monkeypatch.setattr("apps.savings.services.get_official_usd_rate", lambda: Decimal("1000"))
+
+    @pytest.fixture
+    def month_data(self, user, expense_category, income_category, expense_factory, income_factory):
+        from apps.core.constants import Currency
+        from apps.savings.models import Saving, SavingMovement
+
+        income_factory(user, income_category, amount=Decimal("500000"), date=self.today)
+        expense_factory(user, expense_category, amount=Decimal("30000"), date=date(2026, 5, 2))
+        pesos = Saving.objects.create(user=user, name="Viaje", target_amount=Decimal("100000"))
+        dolares = Saving.objects.create(
+            user=user, name="Notebook", target_amount=Decimal("1000"), currency=Currency.USD
+        )
+        pesos.add_deposit(Decimal("40000"))
+        dolares.add_deposit(Decimal("100"))
+        # La fecha del movimiento es auto_now_add: se lleva al día congelado del test.
+        SavingMovement.objects.filter(saving__user=user).update(date=self.today)
+
+    def test_balance_igual_que_la_web(self, client, user, month_data):
+        data = client.get(self.url, **auth_header(client, user)).json()
+        # 40.000 en pesos + US$ 100 a 1.000
+        assert Decimal(data["savings_deposits_total"]) == Decimal("140000")
+        assert Decimal(data["balance"]) == Decimal("500000") - Decimal("30000") - Decimal("140000")
+
+    def test_proyeccion_tambien_descuenta_lo_ahorrado(self, client, user, month_data):
+        data = client.get(self.url, **auth_header(client, user)).json()
+        assert data["projection_available"] is True
+        expected = Decimal("500000") - Decimal(data["projected_expense"]) - Decimal("140000")
+        assert Decimal(data["projected_balance"]) == expected.quantize(Decimal("1"))
+
+    def test_sin_depositos_el_total_es_cero(self, client, user):
+        data = client.get(self.url, **auth_header(client, user)).json()
+        assert Decimal(data["savings_deposits_total"]) == Decimal("0")
+
+    def test_deposito_de_otro_mes_no_cuenta(self, client, user, month_data):
+        data = client.get(self.url + "?month=4&year=2026", **auth_header(client, user)).json()
+        assert Decimal(data["savings_deposits_total"]) == Decimal("0")
+
+
+@pytest.mark.django_db
+class TestDashboardNombreDelMesSiguiente:
+    url = "/api/v1/dashboard/"
+
+    def test_periodo_actual_trae_el_mes_siguiente(self, client, user, monkeypatch):
+        monkeypatch.setattr(timezone, "localdate", lambda: date(2026, 12, 6))
+        data = client.get(self.url, **auth_header(client, user)).json()
+        assert data["next_month_name"] == "Enero"
+
+    def test_periodo_pasado_no_lo_trae(self, client, user):
+        data = client.get(self.url + "?month=1&year=2025", **auth_header(client, user)).json()
+        assert data["next_month_name"] is None

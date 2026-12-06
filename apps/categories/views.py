@@ -3,6 +3,7 @@ Vistas para gestión de categorías.
 """
 
 import json
+from decimal import Decimal
 
 from django.contrib import messages
 from django.contrib.auth.mixins import LoginRequiredMixin
@@ -95,6 +96,12 @@ class CategoryListView(LoginRequiredMixin, ListView):
             )
             subcat.is_over_threshold = (
                 subcat.alert_threshold is not None and spent >= subcat.alert_threshold
+            )
+            # El aviso de notificaciones sale al 80 %: la lista lo marca desde el mismo punto.
+            subcat.is_near_threshold = (
+                subcat.alert_threshold is not None
+                and not subcat.is_over_threshold
+                and spent >= subcat.alert_threshold * Decimal("0.8")
             )
 
         tree = []

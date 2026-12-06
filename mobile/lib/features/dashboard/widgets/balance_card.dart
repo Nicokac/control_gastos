@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../core/providers/amounts_visibility_provider.dart';
 import '../../../core/theme/app_semantic_colors.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../core/widgets/sensitive_text.dart';
@@ -7,6 +9,8 @@ class BalanceCard extends StatelessWidget {
   final String totalIncome;
   final String totalExpenses;
   final String balance;
+  // Lo depositado en metas este mes, que el balance ya descuenta.
+  final String? savingsDeposits;
   final VoidCallback? onTapIncome;
   final VoidCallback? onTapExpenses;
 
@@ -15,6 +19,7 @@ class BalanceCard extends StatelessWidget {
     required this.totalIncome,
     required this.totalExpenses,
     required this.balance,
+    this.savingsDeposits,
     this.onTapIncome,
     this.onTapExpenses,
   });
@@ -23,6 +28,7 @@ class BalanceCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final balanceValue = double.tryParse(balance) ?? 0;
     final isPositive = balanceValue >= 0;
+    final deposits = double.tryParse(savingsDeposits ?? '') ?? 0;
 
     return Card(
       elevation: 2,
@@ -46,6 +52,18 @@ class BalanceCard extends StatelessWidget {
                         : context.semanticColors.danger,
                   ),
             ),
+            if (deposits > 0)
+              Consumer(
+                builder: (context, ref, _) {
+                  final hidden = ref.watch(amountsHiddenProvider);
+                  return Text(
+                    'Ya descuenta ${hidden ? '••••••' : formatArs(deposits)} que guardaste en tus metas este mes.',
+                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                          color: Theme.of(context).colorScheme.onSurfaceVariant,
+                        ),
+                  );
+                },
+              ),
             const SizedBox(height: 16),
             Row(
               children: [

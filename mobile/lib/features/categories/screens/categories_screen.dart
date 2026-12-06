@@ -6,6 +6,7 @@ import '../../../core/theme/app_semantic_colors.dart';
 import '../../../core/utils/category_icons.dart';
 import '../../../core/widgets/error_state_view.dart';
 import '../../../core/utils/formatters.dart';
+import '../../../core/widgets/sensitive_text.dart';
 import '../../expenses/providers/expense_provider.dart';
 import '../../income/providers/income_provider.dart';
 
@@ -34,7 +35,7 @@ class CategoriesScreen extends ConsumerWidget {
           ),
           IconButton(
             icon: const Icon(Icons.add),
-            onPressed: () => _showCategorySheet(context, ref),
+            onPressed: () => showCategorySheet(context, ref),
           ),
         ],
       ),
@@ -50,16 +51,17 @@ class CategoriesScreen extends ConsumerWidget {
   }
 }
 
-void _showCategorySheet(
+Future<void> showCategorySheet(
   BuildContext context,
   WidgetRef ref, {
   Map<String, dynamic>? parentGroup,
   String? forceType,
   Map<String, dynamic>? existing,
 }) {
-  showModalBottomSheet(
+  return showModalBottomSheet(
     context: context,
     isScrollControlled: true,
+    useSafeArea: true,
     shape: const RoundedRectangleBorder(
       borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
     ),
@@ -95,7 +97,7 @@ class _CategoriesList extends StatelessWidget {
         _SectionHeader(
           title: 'Gastos',
           color: context.semanticColors.expense,
-          onAdd: () => _showCategorySheet(context, ref, forceType: 'EXPENSE'),
+          onAdd: () => showCategorySheet(context, ref, forceType: 'EXPENSE'),
         ),
         ...expenseGroups.map((group) => _GroupTile(
               group: group,
@@ -103,14 +105,14 @@ class _CategoriesList extends StatelessWidget {
                   .where((c) => c['parent'] == group['id'])
                   .toList(),
               ref: ref,
-              onAdd: () => _showCategorySheet(context, ref,
+              onAdd: () => showCategorySheet(context, ref,
                   parentGroup: group, forceType: 'EXPENSE'),
             )),
         const SizedBox(height: 16),
         _SectionHeader(
           title: 'Ingresos',
           color: context.semanticColors.income,
-          onAdd: () => _showCategorySheet(context, ref, forceType: 'INCOME'),
+          onAdd: () => showCategorySheet(context, ref, forceType: 'INCOME'),
         ),
         ...incomeGroups.map((group) => _GroupTile(
               group: group,
@@ -118,7 +120,7 @@ class _CategoriesList extends StatelessWidget {
                   .where((c) => c['parent'] == group['id'])
                   .toList(),
               ref: ref,
-              onAdd: () => _showCategorySheet(context, ref,
+              onAdd: () => showCategorySheet(context, ref,
                   parentGroup: group, forceType: 'INCOME'),
             )),
       ],
@@ -278,7 +280,7 @@ class _GroupTile extends StatelessWidget {
               IconButton(
                 icon: Icon(Icons.edit_outlined, size: 18, color: Colors.grey[600]),
                 tooltip: 'Editar grupo',
-                onPressed: () => _showCategorySheet(context, ref,
+                onPressed: () => showCategorySheet(context, ref,
                     forceType: group['type'] as String, existing: group),
                 padding: EdgeInsets.zero,
                 constraints: const BoxConstraints(),
@@ -429,18 +431,11 @@ class _SubcatTile extends StatelessWidget {
               color: isHidden ? Colors.grey[400] : null)),
       subtitle: isHidden
           ? const Text('Oculta para mí', style: TextStyle(fontSize: 11))
-          : isOverThreshold
-              ? Row(
-                  children: [
-                    Icon(Icons.warning_amber_rounded,
-                        size: 12, color: context.semanticColors.danger),
-                    const SizedBox(width: 4),
-                    Text(
-                      '${formatArsString(subcat['current_month_spent'] as String? ?? '0')} este mes',
-                      style: TextStyle(
-                          fontSize: 11, color: context.semanticColors.danger),
-                    ),
-                  ],
+          : hasLimit
+              ? _LimitProgress(
+                  spent: subcat['current_month_spent'] as String? ?? '0',
+                  limit: subcat['monthly_alert_threshold'] as String,
+                  isOver: isOverThreshold,
                 )
               : null,
       trailing: isSystem
@@ -479,7 +474,7 @@ class _SubcatTile extends StatelessWidget {
                 IconButton(
                   icon: Icon(Icons.edit_outlined, size: 18, color: Colors.grey[600]),
                   tooltip: 'Editar subcategoría',
-                  onPressed: () => _showCategorySheet(context, ref,
+                  onPressed: () => showCategorySheet(context, ref,
                       parentGroup: group,
                       forceType: subcat['type'] as String,
                       existing: subcat),
@@ -502,6 +497,50 @@ class _SubcatTile extends StatelessWidget {
 }
 
 /// Límite mensual de una subcategoría del sistema; devuelve `amount: null` si se vacía (DT-120).
+// Lo gastado contra el límite, siempre visible: naranja desde el 80 % (cuando llega
+// la notificación) y rojo al superarlo.
+class _LimitProgress extends StatelessWidget {
+  final String spent;
+  final String limit;
+  final bool isOver;
+
+  const _LimitProgress({
+    required this.spent,
+    required this.limit,
+    required this.isOver,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final spentValue = double.tryParse(spent) ?? 0;
+    final limitValue = double.tryParse(limit) ?? 0;
+    final isNear = !isOver && limitValue > 0 && spentValue >= limitValue * 0.8;
+    final color = isOver
+        ? context.semanticColors.danger
+        : isNear
+            ? context.semanticColors.dueSoon
+            : Colors.grey[600];
+    return Row(
+      children: [
+        if (isOver || isNear) ...[
+          Icon(Icons.warning_amber_rounded, size: 12, color: color),
+          const SizedBox(width: 4),
+        ],
+        Flexible(
+          child: SensitiveText(
+            '${formatArsString(spent)} de ${formatArsString(limit)} este mes',
+            style: TextStyle(
+              fontSize: 11,
+              color: color,
+              fontWeight: isOver || isNear ? FontWeight.w600 : null,
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
 class _LimitDialog extends StatefulWidget {
   final String name;
   final String initial;

@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import '../providers/expense_provider.dart';
 import '../../../core/theme/app_semantic_colors.dart';
 import '../../../core/utils/formatters.dart';
+import '../../categories/screens/categories_screen.dart';
 import '../../../core/widgets/error_state_view.dart';
 import '../../../core/widgets/section_label.dart';
 
@@ -63,6 +64,8 @@ class _ExpenseFormScreenState extends ConsumerState<ExpenseFormScreen> {
     required int? selectedId,
     required ValueChanged<int> onSelected,
   }) async {
+    // Desenfocar antes de abrir: así el formulario olvida el monto y al cerrar no reabre el teclado.
+    FocusManager.instance.primaryFocus?.unfocus();
     await showModalBottomSheet(
       context: context,
       isScrollControlled: true,
@@ -129,6 +132,7 @@ class _ExpenseFormScreenState extends ConsumerState<ExpenseFormScreen> {
   }
 
   Future<void> _pickDate() async {
+    FocusManager.instance.primaryFocus?.unfocus();
     final picked = await showDatePicker(
       context: context,
       initialDate: _date,
@@ -219,9 +223,8 @@ class _ExpenseFormScreenState extends ConsumerState<ExpenseFormScreen> {
                 prefixIcon: Icon(Icons.attach_money),
               ),
               items: const [
-                DropdownMenuItem(value: 'ARS', child: Text('Peso Argentino')),
-                DropdownMenuItem(
-                    value: 'USD', child: Text('Dólar Estadounidense')),
+                DropdownMenuItem(value: 'ARS', child: Text('ARS')),
+                DropdownMenuItem(value: 'USD', child: Text('USD')),
               ],
               onChanged: (v) => setState(() => _currency = v ?? 'ARS'),
             ),
@@ -264,6 +267,10 @@ class _ExpenseFormScreenState extends ConsumerState<ExpenseFormScreen> {
                 final subcats = _groupId == null
                     ? <dynamic>[]
                     : cats.where((c) => c['parent'] == _groupId).toList();
+                // Con una sola opción (o recién creada desde acá) no hace falta elegirla.
+                if (subcats.length == 1 && _categoryId == null) {
+                  _categoryId = subcats.first['id'] as int;
+                }
 
                 final group = _groupId == null
                     ? null
@@ -320,9 +327,21 @@ class _ExpenseFormScreenState extends ConsumerState<ExpenseFormScreen> {
                     if (_groupId != null && subcats.isEmpty) ...[
                       const SizedBox(height: 8),
                       Text(
-                        'Este grupo todavía no tiene subcategorías. '
-                        'Creá una desde Categorías para poder usarla acá.',
-                        style: TextStyle(color: context.semanticColors.expense, fontSize: 13),
+                        'Este grupo todavía no tiene categorías.',
+                        style: TextStyle(color: Colors.grey[600], fontSize: 13),
+                      ),
+                      TextButton.icon(
+                        icon: const Icon(Icons.add),
+                        label: const Text('Crear una categoría acá'),
+                        onPressed: () async {
+                          FocusManager.instance.primaryFocus?.unfocus();
+                          await showCategorySheet(
+                            context,
+                            ref,
+                            parentGroup: groups.firstWhere(
+                                (g) => g['id'] == _groupId) as Map<String, dynamic>,
+                          );
+                        },
                       ),
                     ],
                     if (_groupId != null && subcats.isNotEmpty) ...[

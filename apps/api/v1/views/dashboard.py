@@ -1,4 +1,4 @@
-from decimal import Decimal
+from decimal import ROUND_HALF_UP, Decimal
 
 from django.db.models import Sum
 from django.utils import timezone
@@ -14,8 +14,8 @@ from apps.expenses.models import Expense
 from apps.income.models import Income
 from apps.recurring.models import RecurringExpense
 from apps.reports.insights import build_monthly_insights
-from apps.savings.models import Saving, SavingStatus
-from apps.savings.services import get_or_create_rollover_suggestion
+from apps.savings.models import MovementType, Saving, SavingMovement, SavingStatus
+from apps.savings.services import deposits_in_ars, get_or_create_rollover_suggestion
 
 
 @extend_schema(tags=["dashboard"], responses={(200, "application/json"): OpenApiTypes.OBJECT})
@@ -43,7 +43,17 @@ class DashboardView(APIView):
             user=user, date__month=month, date__year=year
         ).aggregate(total=Sum("amount_ars"))["total"] or Decimal("0")
 
-        balance = total_income - total_expenses
+        savings_deposits_total = deposits_in_ars(
+            SavingMovement.objects.filter(
+                saving__user=user,
+                type=MovementType.DEPOSIT,
+                date__month=month,
+                date__year=year,
+            )
+        )[()]
+
+        # Igual que la web: lo depositado en metas ya no está disponible para gastar.
+        balance = total_income - total_expenses - savings_deposits_total
 
         expenses_by_category = list(
             Expense.objects.filter(user=user, date__month=month, date__year=year)
@@ -136,10 +146,15 @@ class DashboardView(APIView):
         projection = get_expense_projection(user, month, year)
         projected_expense = projection["projected_expense"]
         projected_balance = projection["projected_balance"]
+        if projected_balance is not None:
+            projected_balance = (projected_balance - savings_deposits_total).quantize(
+                Decimal("1"), rounding=ROUND_HALF_UP
+            )
         is_current_period = month == today.month and year == today.year
 
         # Comprometido del mes siguiente (solo período actual)
         next_month_commitment_available = False
+        next_month_name = None
         next_month_committed_total = None
         next_month_expected_total = None
         next_month_free_balance = None
@@ -150,6 +165,7 @@ class DashboardView(APIView):
             next_month, next_year = (1, year + 1) if month == 12 else (month + 1, year)
             commitment = get_next_month_commitment(user, next_month, next_year)
             next_month_commitment_available = commitment["next_month_commitment_available"]
+            next_month_name = commitment["next_month_name"]
             next_month_committed_total = commitment["next_month_committed_total"]
             next_month_expected_total = commitment["next_month_expected_total"]
             next_month_free_balance = commitment["next_month_free_balance"]
@@ -200,6 +216,7 @@ class DashboardView(APIView):
                 "total_expenses": str(total_expenses),
                 "total_income": str(total_income),
                 "balance": str(balance),
+                "savings_deposits_total": str(savings_deposits_total),
                 "expenses_by_category": [
                     {
                         "category_id": e["category__id"],
@@ -235,6 +252,7 @@ class DashboardView(APIView):
                 if projected_balance is not None
                 else None,
                 "next_month_commitment_available": next_month_commitment_available,
+                "next_month_name": next_month_name,
                 "next_month_committed_total": str(next_month_committed_total)
                 if next_month_committed_total is not None
                 else None,

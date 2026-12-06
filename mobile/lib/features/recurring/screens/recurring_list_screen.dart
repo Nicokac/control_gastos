@@ -161,75 +161,42 @@ class _RecurringTile extends StatelessWidget {
   }
 
   Future<void> _markPaid(BuildContext context) async {
-    final realAmountStr = item['last_expense_amount'] as String?;
-    final displayAmountStr = item['display_amount'] as String?;
-    final lastAmount =
-        realAmountStr != null ? double.tryParse(realAmountStr) : null;
-    final prefillAmount =
-        displayAmountStr != null ? double.tryParse(displayAmountStr) : null;
-
-    double? amount = lastAmount;
-
-    if (lastAmount == null) {
-      // Pedir monto si no hay historial — precompletado con el estimado si existe
-      final ctrl = TextEditingController(
-        text: prefillAmount != null
-            ? prefillAmount.toStringAsFixed(2).replaceAll('.', ',')
-            : '',
-      );
-      final result = await showDialog<double>(
-        context: context,
-        builder: (ctx) => AlertDialog(
-          title: const Text('Monto del pago'),
-          content: TextField(
-            controller: ctrl,
-            keyboardType:
-                const TextInputType.numberWithOptions(decimal: true),
-            decoration: const InputDecoration(
-              labelText: 'Monto',
-              prefixText: '\$ ',
-            ),
-            autofocus: true,
+    // Se precarga el último pago (o el estimado) pero siempre se puede corregir:
+    // la luz o el gas cambian todos los meses.
+    final prefill = item['last_expense_amount'] as String? ??
+        item['display_amount'] as String?;
+    final ctrl = TextEditingController(
+      text: prefill != null ? apiAmountToInput(prefill) : '',
+    );
+    final amount = await showDialog<double>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text('Registrar pago de "${item['name']}"'),
+        content: TextField(
+          controller: ctrl,
+          keyboardType: const TextInputType.numberWithOptions(decimal: true),
+          decoration: const InputDecoration(
+            labelText: 'Monto',
+            prefixText: '\$ ',
           ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(ctx),
-              child: const Text('Cancelar'),
-            ),
-            TextButton(
-              onPressed: () {
-                final v = parseArgentineAmount(ctrl.text);
-                if (v != null) Navigator.pop(ctx, v);
-              },
-              child: const Text('Confirmar'),
-            ),
-          ],
+          autofocus: true,
         ),
-      );
-      if (result == null) return;
-      amount = result;
-    } else {
-      // Confirmar con monto precompletado
-      final confirmed = await showDialog<bool>(
-        context: context,
-        builder: (ctx) => AlertDialog(
-          title: Text('Registrar pago de "${item['name']}"'),
-          content: Text(
-              '¿Registrar pago por ${formatArs(lastAmount)}?'),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(ctx, false),
-              child: const Text('Cancelar'),
-            ),
-            TextButton(
-              onPressed: () => Navigator.pop(ctx, true),
-              child: const Text('Confirmar'),
-            ),
-          ],
-        ),
-      );
-      if (confirmed != true) return;
-    }
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: const Text('Cancelar'),
+          ),
+          TextButton(
+            onPressed: () {
+              final v = parseArgentineAmount(ctrl.text);
+              if (v != null && v > 0) Navigator.pop(ctx, v);
+            },
+            child: const Text('Registrar'),
+          ),
+        ],
+      ),
+    );
+    if (amount == null) return;
 
     final error = await notifier.markPaid(
         item['id'] as int, amount: amount);
@@ -307,7 +274,10 @@ class _RecurringTile extends StatelessWidget {
     final isPaid = item['status'] == 'paid';
     final isActive = item['is_active'] as bool? ?? true;
 
+    final canPay = isActive && !isPaid;
+
     return ListTile(
+      onTap: canPay ? () => _markPaid(context) : onEdit,
       contentPadding:
           const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
       leading: Container(
@@ -373,7 +343,15 @@ class _RecurringTile extends StatelessWidget {
               ),
             ],
           ),
-          const SizedBox(width: 8),
+          if (canPay)
+            IconButton(
+              icon: Icon(Icons.check_circle_outline,
+                  color: context.semanticColors.onTrack),
+              tooltip: 'Marcar pagado',
+              onPressed: () => _markPaid(context),
+            )
+          else
+            const SizedBox(width: 8),
           PopupMenuButton<String>(
             icon: const Icon(Icons.more_vert, size: 18),
             onSelected: (v) {

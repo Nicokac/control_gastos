@@ -4,6 +4,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/providers/push_notification_provider.dart';
+import '../../../core/session_scope.dart';
 import '../../../data/repositories/auth_repository.dart';
 
 final authRepositoryProvider = Provider<AuthRepository>((ref) {
@@ -99,6 +100,7 @@ class AuthNotifier extends AsyncNotifier<Map<String, dynamic>?> {
     final repo = ref.read(authRepositoryProvider);
     await repo.logout();
     state = const AsyncData(null);
+    resetSession();
   }
 }
 

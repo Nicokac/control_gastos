@@ -5,6 +5,29 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es/1.0.0/).
 
 ---
 
+## [1.41.4 / Mobile 1.37.2+51] — 2026-12-06
+
+Encontrado en las revisiones de UX de la app Android y de la carga diaria (`docs/ux_reviews/2026-12-06-mobile-lucas-numeros.md`, `docs/ux_reviews/2026-12-06-sofia-web-y-app.md`). Los arreglos de la API llegan a la app instalada sin compilarla; el resto de la app sale en Mobile 1.37.2+51. Verificado en `docs/ux_reviews/2026-12-06-mobile-iteracion-2.md`.
+
+### Changed
+
+- **Categorías muestra cuánto se lleva de cada límite**: antes solo aparecía un badge al superarlo y no había aviso previo en la web. Ahora cada subcategoría con límite dice "$ X de $ Y este mes", en naranja desde el 80 % y en rojo al superarlo (`is_near_threshold` en `apps/categories/views.py`).
+- **App: lo mismo en Categorías**: cada subcategoría con límite muestra lo gastado contra el límite, con el mismo color desde el 80 % (`_LimitProgress` en `categories_screen.dart`).
+- **App: pagar un gasto fijo**: "Marcar pagado" estaba solo en el menú ⋮ y registraba el monto anterior. Ahora hay un botón visible, tocar la fila abre el pago y el monto viene precargado pero se puede cambiar (para Luz, gas y otros variables).
+- **App: grupos vacíos en una cuenta nueva**: en vez de un error que mandaba a otra pantalla, el formulario ofrece "Crear una categoría acá" y la deja elegida. Si el grupo tiene una sola categoría, se elige sola.
+- **App: el balance aclara cuánto descuenta de lo guardado en metas** y la proyección dice "Te quedaría" o "Te faltaría" junto al monto.
+
+### Fixed
+
+- **La app y la web mostraban balances distintos para la misma cuenta**: desde 1.41.3 la web descuenta del balance y de la proyección lo depositado en metas (con los dólares a la cotización oficial), pero `/api/v1/dashboard/` seguía calculando ingresos menos gastos. Ahora usa el mismo `deposits_in_ars` y devuelve `savings_deposits_total`, para que la próxima versión de la app pueda aclarar el descuento como la web.
+- **App: al cambiar de cuenta se veían los datos de la anterior**: cerrar sesión no descartaba los datos cargados en memoria, así que quien entraba después sin cerrar la app veía el balance y los movimientos de la otra cuenta. Ahora cada sesión tiene su propio `ProviderScope` (`core/session_scope.dart`) y el logout lo descarta entero, incluidos los providers que se agreguen más adelante.
+- **App: el teclado se reabría** después de elegir grupo, categoría o fecha, porque al cerrar el selector Flutter le devolvía el foco al monto. Ahora se suelta el foco antes de abrirlo.
+- **App: textos y formatos como en la web**: "-$ 1.500" en vez de "$ -1.500", fechas dd/mm/aaaa en las listas, moneda "ARS"/"USD", "1 pagado" en singular, tarjeta del sobrante en un párrafo y el título del panel de nueva categoría fuera de la barra de estado.
+- **App: Novedades en una instalación nueva**: aparecía junto al pedido de permiso de notificaciones. Ahora solo la ve quien actualiza.
+- **"Comprometido —" sin mes en la app**: la app lee `next_month_name`, que la API no devolvía. Ahora lo devuelve en el período actual.
+
+---
+
 ## [1.41.3] — 2026-12-06
 
 Arreglos de la revisión de UX con Lucas (recién llegado) y Caro (iPhone): `docs/ux_reviews/2026-12-06-web-lucas-caro.md` y su iteración 2.

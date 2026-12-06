@@ -23,7 +23,7 @@ class SharedExpenseTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final amount = double.tryParse(expense['amount_ars'].toString()) ?? 0;
-    final date = expense['date'] as String? ?? '';
+    final date = formatApiDate(expense['date'] as String? ?? '');
     final description = expense['description'] as String? ?? '';
     final categoryName = expense['category_name'] as String? ?? '';
     final paidByName = expense['paid_by_name'] as String?;

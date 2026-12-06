@@ -58,14 +58,14 @@ class PendingRecurringCard extends StatelessWidget {
             Row(
               children: [
                 _SummaryChip(
-                  label: '$paid pagados',
+                  label: paid == 1 ? '1 pagado' : '$paid pagados',
                   color: context.semanticColors.onTrack,
                   icon: Icons.check_circle_outline,
                 ),
                 const SizedBox(width: 8),
                 if (pendingCount > 0)
                   _SummaryChip(
-                    label: '$pendingCount pendientes',
+                    label: pendingCount == 1 ? '1 pendiente' : '$pendingCount pendientes',
                     color: context.semanticColors.dueSoon,
                     icon: Icons.schedule,
                   ),
@@ -73,7 +73,7 @@ class PendingRecurringCard extends StatelessWidget {
                   const SizedBox(width: 8),
                 if (overdueCount > 0)
                   _SummaryChip(
-                    label: '$overdueCount vencidos',
+                    label: overdueCount == 1 ? '1 vencido' : '$overdueCount vencidos',
                     color: context.semanticColors.overdue,
                     icon: Icons.error_outline,
                   ),

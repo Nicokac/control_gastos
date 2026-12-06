@@ -774,8 +774,9 @@ class TestMonthlyAlertThresholdView:
         expense_category.save()
         expense_factory(user, expense_category, amount=Decimal("1500"))
 
-        response = authenticated_client.get(reverse("categories:list"))
-        assert "Umbral:" in response.content.decode()
+        html = authenticated_client.get(reverse("categories:list")).content.decode()
+        assert "text-danger-emphasis fw-semibold" in html
+        assert '<span class="sensitive-amount">$ 1.000,00</span> este mes' in html
 
     def test_list_no_badge_when_under_threshold(
         self, authenticated_client, user, expense_category, expense_factory
@@ -785,4 +786,4 @@ class TestMonthlyAlertThresholdView:
         expense_factory(user, expense_category, amount=Decimal("500"))
 
         response = authenticated_client.get(reverse("categories:list"))
-        assert "Umbral:" not in response.content.decode()
+        assert "text-danger-emphasis fw-semibold" not in response.content.decode()

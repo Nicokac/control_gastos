@@ -7,7 +7,8 @@ class ApiConstants {
   // Resumen de novedades de la versión actual (DT-068) — actualizar junto con el bump de pubspec.yaml.
   static const String latestReleaseSummary =
       'Nuevo recordatorio diario: si lo activás en Notificaciones, a las 22 te avisamos cuando ese día no cargaste ningún gasto. '
-      'Y en Acerca de ahora podés recomendar la app a quien quieras o calificarla en Google Play.';
+      'Y en Acerca de ahora podés recomendar la app a quien quieras o calificarla en Google Play. '
+      'Además, en Categorías ves cuánto llevás gastado de cada límite, y al pagar un gasto fijo podés corregir el monto.';
   static const String websiteUrl = 'https://controldegastos.ar';
   static const String termsUrl =
       'https://controldegastos.ar/terms/';

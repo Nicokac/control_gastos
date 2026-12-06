@@ -166,3 +166,55 @@ class TestCategoryListWithSystemLimit:
         override = CategoryOverride.objects.get(user=user, category=transporte)
         assert not override.is_hidden
         assert override.monthly_alert_threshold == Decimal("100")
+
+
+@pytest.mark.django_db
+class TestCategoryListMuestraAvanceDelLimite:
+    def _subcat(self, response, category):
+        return next(
+            s
+            for entry in response.context["expense_tree"]
+            for s in entry["subcategories"]
+            if s.pk == category.pk
+        )
+
+    def test_muestra_lo_gastado_antes_de_superarlo(
+        self, authenticated_client, user, transporte, expense_factory
+    ):
+        _limit(user, transporte, "60000")
+        expense_factory(user, transporte, amount=Decimal("30000"), date=timezone.localdate())
+
+        response = authenticated_client.get(reverse("categories:list"))
+
+        sub = self._subcat(response, transporte)
+        assert not sub.is_over_threshold
+        assert not sub.is_near_threshold
+        html = response.content.decode()
+        assert '<span class="sensitive-amount">$ 30.000,00</span> de' in html
+        assert '<span class="sensitive-amount">$ 60.000,00</span> este mes' in html
+
+    def test_marca_desde_el_80_por_ciento(
+        self, authenticated_client, user, transporte, expense_factory
+    ):
+        _limit(user, transporte, "60000")
+        expense_factory(user, transporte, amount=Decimal("48000"), date=timezone.localdate())
+
+        response = authenticated_client.get(reverse("categories:list"))
+
+        sub = self._subcat(response, transporte)
+        assert sub.is_near_threshold
+        assert "text-warning-emphasis fw-semibold" in response.content.decode()
+
+    def test_superado_no_cuenta_como_cerca(
+        self, authenticated_client, user, transporte, expense_factory
+    ):
+        _limit(user, transporte, "60000")
+        expense_factory(user, transporte, amount=Decimal("60000"), date=timezone.localdate())
+
+        sub = self._subcat(authenticated_client.get(reverse("categories:list")), transporte)
+        assert sub.is_over_threshold
+        assert not sub.is_near_threshold
+
+    def test_sin_limite_no_muestra_avance(self, authenticated_client, transporte):
+        response = authenticated_client.get(reverse("categories:list"))
+        assert "este mes" not in response.content.decode()

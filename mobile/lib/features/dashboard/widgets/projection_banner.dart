@@ -47,13 +47,22 @@ class ProjectionBanner extends ConsumerWidget {
             ),
           ),
           const SizedBox(width: 8),
-          SensitiveText(
-            formatArsString(projectedBalance),
-            style: TextStyle(
-              fontSize: 13,
-              fontWeight: FontWeight.bold,
-              color: color,
-            ),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              Text(
+                balanceValue >= 0 ? 'Te quedaría' : 'Te faltaría',
+                style: TextStyle(fontSize: 11, color: color),
+              ),
+              SensitiveText(
+                formatArsString(projectedBalance),
+                style: TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.bold,
+                  color: color,
+                ),
+              ),
+            ],
           ),
         ],
       ),

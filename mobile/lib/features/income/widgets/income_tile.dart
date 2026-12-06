@@ -23,7 +23,7 @@ class IncomeTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final amount = double.tryParse(income['amount_ars'].toString()) ?? 0;
-    final date = income['date'] as String? ?? '';
+    final date = formatApiDate(income['date'] as String? ?? '');
     final description = income['description'] as String? ?? '';
     final categoryName = income['category_name'] as String? ?? '';
 

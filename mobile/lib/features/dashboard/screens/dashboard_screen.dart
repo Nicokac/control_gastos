@@ -172,6 +172,7 @@ class _DashboardContent extends StatelessWidget {
           totalIncome: data['total_income'] as String,
           totalExpenses: data['total_expenses'] as String,
           balance: data['balance'] as String,
+          savingsDeposits: data['savings_deposits_total'] as String?,
           onTapIncome: () => context.push('/income'),
           onTapExpenses: () => context.push('/expenses'),
         ),

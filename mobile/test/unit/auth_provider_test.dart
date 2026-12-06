@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mockito/annotations.dart';
 import 'package:mockito/mockito.dart';
 import 'package:control_gastos_app/core/providers/push_notification_provider.dart';
+import 'package:control_gastos_app/core/session_scope.dart';
 import 'package:control_gastos_app/data/repositories/auth_repository.dart';
 import 'package:control_gastos_app/data/services/push_notification_service.dart';
 import 'package:control_gastos_app/features/auth/providers/auth_provider.dart';
@@ -154,6 +155,17 @@ void main() {
 
       verify(mockRepo.logout()).called(1);
       expect(container.read(authProvider).valueOrNull, isNull);
+    });
+
+    test('descarta los datos de la sesión para la cuenta siguiente', () async {
+      when(mockRepo.isLoggedIn()).thenAnswer((_) async => false);
+      when(mockRepo.logout()).thenAnswer((_) async => {});
+      final before = sessionGeneration.value;
+
+      await container.read(authProvider.future);
+      await container.read(authProvider.notifier).logout();
+
+      expect(sessionGeneration.value, before + 1);
     });
   });
 }
