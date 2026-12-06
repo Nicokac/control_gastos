@@ -120,6 +120,28 @@ class MockExpenseRepository extends _i1.Mock implements _i2.ExpenseRepository {
           as _i3.Future<Map<String, dynamic>>);
 
   @override
+  _i3.Future<Map<String, dynamic>> updateCategory(
+    int? id,
+    Map<String, dynamic>? data,
+  ) =>
+      (super.noSuchMethod(
+            Invocation.method(#updateCategory, [id, data]),
+            returnValue: _i3.Future<Map<String, dynamic>>.value(
+              <String, dynamic>{},
+            ),
+          )
+          as _i3.Future<Map<String, dynamic>>);
+
+  @override
+  _i3.Future<void> setCategoryLimit(int? id, double? amount) =>
+      (super.noSuchMethod(
+            Invocation.method(#setCategoryLimit, [id, amount]),
+            returnValue: _i3.Future<void>.value(),
+            returnValueForMissingStub: _i3.Future<void>.value(),
+          )
+          as _i3.Future<void>);
+
+  @override
   _i3.Future<void> deleteCategory(int? id) =>
       (super.noSuchMethod(
             Invocation.method(#deleteCategory, [id]),

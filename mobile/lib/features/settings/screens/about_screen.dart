@@ -32,6 +32,9 @@ class AboutScreen extends StatelessWidget {
   Future<void> _openCafecito(BuildContext context) =>
       _openUrl(context, Uri.parse(ApiConstants.cafesitoUrl));
 
+  Future<void> _openPlayStore(BuildContext context) =>
+      _openUrl(context, Uri.parse(ApiConstants.playStoreUrl));
+
   Future<void> _openTerms(BuildContext context) =>
       _openUrl(context, Uri.parse(ApiConstants.termsUrl));
 
@@ -106,6 +109,13 @@ class AboutScreen extends StatelessWidget {
                   title: const Text('Contacto'),
                   subtitle: const Text(ApiConstants.developerEmail),
                   onTap: () => _sendEmail(context),
+                ),
+                const Divider(height: 1),
+                ListTile(
+                  leading: const Icon(Icons.star_outline),
+                  title: const Text('Calificar la app'),
+                  subtitle: const Text('Tu opinión en Google Play nos ayuda a llegar a más personas'),
+                  onTap: () => _openPlayStore(context),
                 ),
                 const Divider(height: 1),
                 ListTile(

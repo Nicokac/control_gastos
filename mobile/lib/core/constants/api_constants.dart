@@ -15,6 +15,8 @@ class ApiConstants {
   static const String developerName = 'Nicolás Kachuk';
   static const String developerEmail = 'contacto@controldegastos.ar';
   static const String cafesitoUrl = 'https://cafecito.app/niicok';
+  static const String playStoreUrl =
+      'https://play.google.com/store/apps/details?id=app.controlgastos';
 
   static const String tokenObtain = '/auth/token/';
   static const String tokenRefresh = '/auth/token/refresh/';

@@ -43,6 +43,23 @@ class MockRecurringRepository extends _i1.Mock
           as _i3.Future<List<dynamic>>);
 
   @override
+  _i3.Future<List<dynamic>> getSuggestions() =>
+      (super.noSuchMethod(
+            Invocation.method(#getSuggestions, []),
+            returnValue: _i3.Future<List<dynamic>>.value(<dynamic>[]),
+          )
+          as _i3.Future<List<dynamic>>);
+
+  @override
+  _i3.Future<void> dismissSuggestion(String? key) =>
+      (super.noSuchMethod(
+            Invocation.method(#dismissSuggestion, [key]),
+            returnValue: _i3.Future<void>.value(),
+            returnValueForMissingStub: _i3.Future<void>.value(),
+          )
+          as _i3.Future<void>);
+
+  @override
   _i3.Future<Map<String, dynamic>> createRecurring(
     Map<String, dynamic>? data,
   ) =>

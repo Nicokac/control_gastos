@@ -5,6 +5,18 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es/1.0.0/).
 
 ---
 
+## [1.40.1 / Mobile 1.36.1+48] — 2026-12-06
+
+Para que la app llegue a más personas: las calificaciones pesan en el ranking de Google Play y la landing no tenía ningún link a la app. La Mobile 1.36.1+48 reemplaza a la 1.36.0+47 en prueba interna e incluye el recordatorio diario.
+
+### Added
+
+- **Pedido de calificación en la app (DT-121)**: después de guardar un gasto (formulario o carga rápida), la app muestra el cuadro oficial de calificación de Google Play (`in_app_review`) si ya se cargaron 10 gastos desde el dispositivo, pasaron 7 días desde el primer uso, no se pidió en los últimos 90 días y no se pidió 3 veces. Google aplica además su propia cuota. Un error del pedido nunca afecta el guardado.
+- **"Calificar la app" en Acerca de**: abre la ficha de Google Play.
+- **Google Play en la landing**: badge oficial "Descargar en Google Play" debajo de los botones del inicio y en el llamado final, con `utm_source=landing&utm_campaign=web` para ver en Play Console cuántas instalaciones vienen de la web. La tarjeta "Responsive", que decía "sin instalar nada", pasa a "En la web y en Android".
+
+---
+
 ## [1.40.0 / Mobile 1.36.0+47] — 2026-11-26
 
 ### Added

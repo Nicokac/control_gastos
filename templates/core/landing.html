@@ -26,6 +26,10 @@
 
 {% block extra_css %}
 <style>
+    .play-badge {
+        height: 64px;
+        width: auto;
+    }
     .landing-hero {
         background: linear-gradient(135deg, #0d6efd 0%, #0dcaf0 100%);
         color: white;
@@ -184,6 +188,11 @@
         <a href="{% url 'users:login' %}" class="btn btn-outline-light btn-lg px-4">
             Ya tengo cuenta
         </a>
+        <div class="mt-4">
+            <a href="{{ play_store_url }}" target="_blank" rel="noopener">
+                <img src="{% static 'img/landing/google-play-badge.png' %}" alt="Descargar en Google Play" class="play-badge" width="165" height="64">
+            </a>
+        </div>
     </div>
 </section>
 
@@ -417,8 +426,8 @@
                         <i class="bi bi-phone"></i>
                     </div>
                     <div>
-                        <h3 class="h6 fw-semibold mb-1">Responsive</h3>
-                        <p class="text-muted small mb-0">Funciona en celular, tablet y desktop sin instalar nada.</p>
+                        <h3 class="h6 fw-semibold mb-1">En la web y en Android</h3>
+                        <p class="text-muted small mb-0">Usala desde el navegador o <a href="{{ play_store_url }}" target="_blank" rel="noopener">bajá la app de Google Play</a>. Tus datos son los mismos en los dos.</p>
                     </div>
                 </div>
             </div>
@@ -435,6 +444,11 @@
         <a href="{% url 'users:register' %}" class="btn btn-light btn-lg fw-semibold px-5">
             <i class="bi bi-person-plus me-2"></i>Crear cuenta gratis
         </a>
+        <div class="mt-4">
+            <a href="{{ play_store_url }}" target="_blank" rel="noopener">
+                <img src="{% static 'img/landing/google-play-badge.png' %}" alt="Descargar en Google Play" class="play-badge" width="165" height="64">
+            </a>
+        </div>
     </div>
 </section>
 

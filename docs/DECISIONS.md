@@ -2540,6 +2540,26 @@ El límite mensual (`monthly_alert_threshold`, DT-088) se guarda en `Category`, 
 
 ---
 
+### DT-121 — Pedido de calificación en Google Play
+
+**Estado:** ✅ Resuelto (v1.40.1 web · Mobile 1.36.1+48)
+
+La app nunca pedía una calificación, y la cantidad de reseñas y las estrellas pesan en la posición de Play y en la decisión de instalar.
+
+**Why:** era la palanca más barata para que la app llegue a más personas, junto con el link a Play en la landing (que tampoco existía).
+
+**Resolución:**
+- `ReviewPromptService` (`mobile/lib/data/services/review_prompt_service.dart`) con el cuadro oficial de `in_app_review`: la persona califica sin salir de la app. Se llama desde `create()` y `quickCreate()` de `ExpenseListNotifier` solo si el guardado salió bien, sin `await`, y cualquier error queda en `debugPrint`.
+- **Umbrales**: 10 gastos cargados desde el dispositivo, 7 días desde el primer uso, 90 días entre pedidos y 3 pedidos como máximo, guardados en `SharedPreferences`. Son conservadores porque la API no informa si la persona calificó ni si el cuadro llegó a mostrarse (Google aplica su propia cuota): sin ese dato, insistir solo molesta a quien ya calificó.
+- Se cuenta como pedido solo si `isAvailable()` da verdadero, para no gastar intentos en dispositivos sin Play.
+- Momento: después de guardar un gasto, que es una acción completada, y no al abrir la app.
+- "Calificar la app" en Acerca de abre la ficha con `url_launcher`, igual que los otros links de esa pantalla, en vez de `openStoreListing`: no hace falta pasar la pantalla a Riverpod.
+- 9 tests mobile: 7 del servicio (umbrales de gastos y días, una vez, 90 días, máximo 3, sin Play, error sin propagar), 1 de Acerca de y aserciones nuevas en `expense_provider_test.dart` (se llama al guardar y no si falla).
+
+**Riesgo aceptado:** los umbrales se cuentan por dispositivo: reinstalar la app los reinicia. Para un pedido que Google igual limita, no justifica guardarlos en el backend.
+
+---
+
 ## D-022 — Reglas de categorización
 
 **Fecha:** 2026-11-14

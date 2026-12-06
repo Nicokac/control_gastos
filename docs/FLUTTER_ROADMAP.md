@@ -10,7 +10,7 @@ Cada fase se tilda al completarse. Las subtareas se marcan con ✅ al cerrar.
 - ✅ Backend Django completo (web app funcional en producción — v1.39.0, en https://controldegastos.ar)
 - ✅ API REST completa (DRF + JWT, todos los endpoints)
 - ✅ App Flutter publicada en Google Play — producción, Mobile 1.35.0+46 (límite mensual en subcategorías del sistema; incluye las 1.30 a 1.34), solo Argentina
-- 🟡 Mobile 1.36.0+47 (recordatorio diario de carga, D-019 E3) lista para prueba interna; requiere el backend 1.40.0 en producción
+- 🟡 Mobile 1.36.1+48 (pedido de calificación en Play, DT-121; incluye el recordatorio diario de la 1.36.0+47) lista para prueba interna
 - ✅ Prueba cerrada con testers completada y acceso a producción aprobado (ver Fase 8)
 - ✅ Paridad con la web en reglas de categorías (Mobile 1.30.0+41)
 
@@ -415,3 +415,4 @@ Cada fase se tilda al completarse. Las subtareas se marcan con ✅ al cerrar.
 | 2026-11-22 | Fase 8 | Límite mensual en subcategorías del sistema (DT-120, paridad con la web 1.39.0): campanita junto al ojo que abre un diálogo con el monto precargado; vaciarlo lo quita. Endpoint `categories/{id}/limit/`. Bump a 1.35.0+46. |
 | 2026-11-26 | Fase 5 | 1.35.0+46 promovida a producción en Google Play. Reemplaza a la 1.29.0+39 e incluye las versiones 1.30.0 a 1.34.0 que estaban en prueba interna. |
 | 2026-11-26 | Fase 8 | Recordatorio diario de carga (D-019 E3): interruptor opcional "Recordatorio diario" en Notificaciones (apagado por defecto), canal de Android propio, el aviso abre Gastos e ícono en el historial. Bump a 1.36.0+47. |
+| 2026-12-06 | Fase 8 | Pedido de calificación en Google Play (DT-121): cuadro oficial de `in_app_review` después de guardar un gasto, con umbrales de 10 gastos, 7 días, 90 días entre pedidos y 3 como máximo; "Calificar la app" en Acerca de. Bump a 1.36.1+48, que reemplaza a la 1.36.0+47 en prueba interna. |

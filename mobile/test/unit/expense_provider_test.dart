@@ -2,6 +2,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mockito/annotations.dart';
 import 'package:mockito/mockito.dart';
+import 'package:in_app_review/in_app_review.dart';
+import 'package:control_gastos_app/core/providers/review_prompt_provider.dart';
+import 'package:control_gastos_app/data/services/review_prompt_service.dart';
 import 'package:control_gastos_app/data/repositories/expense_repository.dart';
 import 'package:control_gastos_app/data/repositories/dashboard_repository.dart';
 import 'package:control_gastos_app/features/expenses/providers/expense_provider.dart';
@@ -9,11 +12,21 @@ import 'package:control_gastos_app/features/dashboard/providers/dashboard_provid
 
 import 'expense_provider_test.mocks.dart';
 
+class _FakeReviewPrompt extends ReviewPromptService {
+  _FakeReviewPrompt() : super(InAppReview.instance);
+
+  int saved = 0;
+
+  @override
+  Future<void> onExpenseSaved() async => saved++;
+}
+
 @GenerateMocks([ExpenseRepository, DashboardRepository])
 void main() {
   late MockExpenseRepository mockRepo;
   late MockDashboardRepository mockDashboardRepo;
   late ProviderContainer container;
+  late _FakeReviewPrompt reviewPrompt;
 
   final fakeExpenses = [
     {'id': 1, 'description': 'Supermercado', 'amount_ars': '5000.00', 'date': '2026-06-01'},
@@ -25,8 +38,10 @@ void main() {
     mockDashboardRepo = MockDashboardRepository();
     when(mockDashboardRepo.getDashboard(month: anyNamed('month'), year: anyNamed('year')))
         .thenAnswer((_) async => {});
+    reviewPrompt = _FakeReviewPrompt();
     container = ProviderContainer(
       overrides: [
+        reviewPromptServiceProvider.overrideWithValue(reviewPrompt),
         expenseRepositoryProvider.overrideWithValue(mockRepo),
         dashboardRepositoryProvider.overrideWithValue(mockDashboardRepo),
       ],
@@ -77,6 +92,7 @@ void main() {
       await Future<void>.delayed(Duration.zero);
 
       expect(result, isTrue);
+      expect(reviewPrompt.saved, 1);
       verify(mockRepo.getExpenses(month: anyNamed('month'), year: anyNamed('year')))
           .called(greaterThanOrEqualTo(2));
     });
@@ -91,6 +107,7 @@ void main() {
       final result = await notifier.create({});
 
       expect(result, isFalse);
+      expect(reviewPrompt.saved, 0);
     });
   });
 
@@ -111,6 +128,7 @@ void main() {
       await Future<void>.delayed(Duration.zero);
 
       expect(result?['learned_rule']['pattern'], 'verduleria');
+      expect(reviewPrompt.saved, 1);
       verify(mockRepo.getExpenses(month: anyNamed('month'), year: anyNamed('year')))
           .called(greaterThanOrEqualTo(2));
     });
@@ -125,6 +143,7 @@ void main() {
           await container.read(expenseListProvider.notifier).quickCreate({});
 
       expect(result, isNull);
+      expect(reviewPrompt.saved, 0);
     });
   });
 

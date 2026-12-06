@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../core/providers/review_prompt_provider.dart';
 import '../../../data/repositories/expense_repository.dart';
 import '../../dashboard/providers/dashboard_provider.dart';
 
@@ -37,6 +38,7 @@ class ExpenseListNotifier extends AsyncNotifier<List<dynamic>> {
     try {
       await ref.read(expenseRepositoryProvider).createExpense(data);
       unawaited(_reloadAfterPop());
+      unawaited(ref.read(reviewPromptServiceProvider).onExpenseSaved());
       return true;
     } catch (_) {
       return false;
@@ -49,6 +51,7 @@ class ExpenseListNotifier extends AsyncNotifier<List<dynamic>> {
       final created =
           await ref.read(expenseRepositoryProvider).quickCreate(data);
       unawaited(_reloadAfterPop());
+      unawaited(ref.read(reviewPromptServiceProvider).onExpenseSaved());
       return created;
     } catch (_) {
       return null;

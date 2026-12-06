@@ -162,7 +162,7 @@ def exchange_rate_today(request):
     return JsonResponse(quote)
 
 
-APP_VERSION = "1.40.0"
+APP_VERSION = "1.40.1"
 
 WHATS_NEW = [
     {
@@ -1060,6 +1060,11 @@ class AccountDeletionView(TemplateView):
 
 class LandingView(TemplateView):
     template_name = "core/landing.html"
+    # utm_* lets Play Console attribute installs that come from the landing.
+    extra_context = {
+        "play_store_url": "https://play.google.com/store/apps/details?id=app.controlgastos"
+        "&utm_source=landing&utm_campaign=web",
+    }
 
     def dispatch(self, request, *args, **kwargs):
         if request.user.is_authenticated:
