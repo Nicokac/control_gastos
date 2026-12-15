@@ -115,6 +115,18 @@ muestra con la alerta de la captura 7.
 
 ---
 
+## Ícono de la ficha
+
+Play Console → Presencia en la tienda → Ficha principal → Ícono de la app (512×512,
+PNG de 32 bits, hasta 1 MB). Cambiarlo no requiere publicar una versión, pero pasa
+por revisión.
+
+- `docs/play_store/icono_512.png`: el de siempre, generado desde `mobile/assets/icons/app_icon.png`.
+- `docs/play_store/icono_navidad_512.png`: el navideño (DT-124). Se sube antes del 15/12
+  y se vuelve al de siempre el 7/1. El ícono instalado en el teléfono no cambia.
+
+---
+
 ## Experimentos de ficha
 
 Play Console → Crecimiento → Experimentos de ficha de Play Store. Prueban una

@@ -2598,6 +2598,32 @@ En Nuevo gasto la categoría se elige con tarjetas agrupadas por categoría padr
 **Why:** hallazgo 14 de la revisión de UX con Lucas y Caro (`docs/ux_reviews/2026-12-06-web-lucas-caro.md`): quien usa los dos formularios encuentra dos formas distintas de hacer lo mismo. En v1.41.3 se resolvió la otra mitad (moneda ARS/USD, categorías sin "(Gasto)", monto grande) y esta quedó afuera porque necesita más cambios que un ajuste visual.
 
 **Camino de resolución:** que la vista de compartidos pase al contexto las categorías agrupadas igual que la de gastos y que el template use el mismo bloque de tarjetas, sacándolo a un parcial compartido por los formularios de gasto, ingreso y gasto compartido. Revisar que `transaction_form.js` no dependa de otros campos del formulario de gasto antes de cargarlo en compartidos. Cubrir con tests que el formulario compartido muestre las tarjetas y que guarde la categoría elegida.
+
+---
+
+### DT-124 — Toques navideños en la app y en el ícono
+
+**Estado:** 🟡 En progreso (web y ficha de Play en v1.41.5; app pendiente)
+
+Agregar elementos navideños en temporada: como mínimo un gorro de Papá Noel en el ícono de la app y, si suma, detalles dentro de la app y la web.
+
+**Alcance decidido para 2026 (2026-12-14):**
+- **Web:** favicons navideños (32 y 192 px) del 15/12 al 6/1, con la fecha en hora de Argentina (`is_christmas_season` en `apps/core/context_processors.py`, variable `CHRISTMAS_SEASON` en `templates/base.html`). Se repite sola cada año. Los archivos tienen otro nombre (`favicon-*-navidad.png`), así el navegador no se queda con el favicon de siempre en caché. El de 32 px se usa aunque los adornos no se distingan a ese tamaño: decisión del usuario.
+- **Ficha de Play:** ícono navideño cargado a mano en Play Console; el de siempre queda en `docs/play_store/icono_512.png` para volver a subirlo el 7/1 (ver `docs/FICHA_PLAY_STORE.md`).
+- **App:** no cambia este año. El logo solo aparece en el login, que casi nadie ve, y una versión nueva llegaba tarde por la revisión de Play. El ícono instalado tampoco cambia.
+- **Diseño:** hecho por el usuario en Canva, sin gorro (no encontró uno): estrella, arbolito, regalo, muñeco de jengibre, acebo y copos sobre el ícono de siempre. Los maestros de 1024 px están en `docs/brand/navidad/`. Los adornos salieron de SVG Repo (svgrepo.com, colección "christmas" multicolor). En SVG Repo cada ícono tiene su propia licencia (CC0, MIT, CC BY y otras), así que hay que confirmar la de cada adorno usado y dar atribución si alguno es CC BY.
+- **Zona segura:** el arbolito, el acebo y la estrella quedan fuera del círculo central de 66dp del ícono adaptativo de Android. Si algún día se usa como ícono instalado, hay que achicar o reubicar los adornos.
+
+**Why:** pedido del usuario el 2026-12-06. Un detalle de temporada hace que la app se sienta cuidada y viva, justo cuando se está difundiendo.
+
+**Camino de resolución (cada opción tiene un costo distinto):**
+- **Ícono de la ficha de Google Play:** se cambia en Play Console (Presencia en la tienda → Ficha principal) sin publicar una versión nueva. Es lo más barato, pero solo se ve en la tienda, no en el teléfono de quien ya la tiene instalada. Hay que acordarse de volverlo atrás en enero y registrarlo en `docs/FICHA_PLAY_STORE.md`.
+- **Ícono instalado (launcher):** Android no permite cambiar el ícono sin una versión nueva. Hay dos caminos:
+  - publicar una versión con el ícono navideño y otra en enero para sacarlo, o sea dos revisiones de Play con fecha justa;
+  - tener los dos íconos en el APK con `activity-alias` y alternar por fecha con `setComponentEnabledSetting`. Contra: al cambiar, algunos launchers cierran la app o borran el acceso directo de la pantalla de inicio. Hay que probarlo antes de decidir.
+- **Dentro de la app y la web, por fecha** (por ejemplo, del 15/12 al 6/1): gorrito sobre el saludo "Hola, …" del inicio o el logo del sidebar, y favicon navideño en la web. Si se decide por fecha en el código, sale en una sola versión y se repite sola cada año. Respetar el modo oscuro y "Ocultar montos", y no tapar números.
+- **Fechas:** una versión mobile tarda unos días entre la prueba interna y la revisión de Play, así que para esta temporada hay que decidir antes de mediados de diciembre. Si no, queda para el año siguiente.
+
 ---
 
 ## D-022 — Reglas de categorización

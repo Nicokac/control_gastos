@@ -5,8 +5,13 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{% block title %}Control de Gastos{% endblock %}</title>
+    {% if CHRISTMAS_SEASON %}
+    <link rel="icon" type="image/png" sizes="32x32" href="{% static 'img/icon/favicon-32-navidad.png' %}">
+    <link rel="apple-touch-icon" sizes="192x192" href="{% static 'img/icon/favicon-192-navidad.png' %}">
+    {% else %}
     <link rel="icon" type="image/png" sizes="32x32" href="{% static 'img/icon/favicon-32.png' %}">
     <link rel="apple-touch-icon" sizes="192x192" href="{% static 'img/icon/favicon-192.png' %}">
+    {% endif %}
     {% block extra_head %}{% endblock %}
 
     <!-- Dark mode: aplica tema antes de render para evitar flash --><script>(function(){var t=localStorage.getItem('theme');if(t==='dark')document.documentElement.setAttribute('data-bs-theme','dark');})();</script>

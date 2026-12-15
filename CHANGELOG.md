@@ -5,6 +5,14 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es/1.0.0/).
 
 ---
 
+## [1.41.5] — 2026-12-14
+
+### Added
+
+- **Favicon navideño**: del 15/12 al 6/1, con la fecha en hora de Argentina, la web usa una versión navideña del ícono en la pestaña del navegador (32 px) y al guardarla en la pantalla de inicio (192 px). Se activa sola cada año. Los archivos tienen otro nombre, así el navegador no muestra el favicon de siempre desde la caché. En la app no hay cambios; el ícono navideño de la ficha de Play se carga a mano (`docs/FICHA_PLAY_STORE.md`). Ver DT-124.
+
+---
+
 ## [1.41.4 / Mobile 1.37.2+51] — 2026-12-06
 
 Encontrado en las revisiones de UX de la app Android y de la carga diaria (`docs/ux_reviews/2026-12-06-mobile-lucas-numeros.md`, `docs/ux_reviews/2026-12-06-sofia-web-y-app.md`). Los arreglos de la API llegan a la app instalada sin compilarla; el resto de la app sale en Mobile 1.37.2+51. Verificado en `docs/ux_reviews/2026-12-06-mobile-iteracion-2.md`.
