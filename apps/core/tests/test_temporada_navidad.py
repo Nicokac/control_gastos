@@ -1,4 +1,3 @@
-import re
 from datetime import UTC, date, datetime
 
 from django.urls import reverse
@@ -72,14 +71,15 @@ class TestNieveNavidena:
     def en_temporada(self, monkeypatch):
         monkeypatch.setattr(timezone, "now", lambda: datetime(2026, 12, 20, 15, tzinfo=UTC))
 
-    def test_en_la_landing_cae_sin_parar(self, client, en_temporada):
+    def test_se_carga_en_la_landing(self, client, en_temporada):
         html = client.get(reverse("core:landing")).content.decode()
         assert "css/navidad.css" in html
-        assert re.search(r'js/navidad\.js[^"]*" data-continuous="1"', html)
+        assert "js/navidad.js" in html
 
-    def test_dentro_de_la_app_cae_una_sola_vez(self, authenticated_client, en_temporada):
+    def test_se_carga_dentro_de_la_app(self, authenticated_client, en_temporada):
         html = authenticated_client.get(reverse("reports:dashboard")).content.decode()
-        assert re.search(r'js/navidad\.js[^"]*" data-continuous="0"', html)
+        assert "css/navidad.css" in html
+        assert "js/navidad.js" in html
 
     def test_fuera_de_temporada_no_se_carga(self, authenticated_client, monkeypatch):
         monkeypatch.setattr(timezone, "now", lambda: datetime(2027, 2, 1, 15, tzinfo=UTC))

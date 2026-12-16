@@ -5,6 +5,14 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es/1.0.0/).
 
 ---
 
+## [1.41.7] — 2026-12-16
+
+### Changed
+
+- **La nieve navideña cae sin parar también dentro de la app**: en la 1.41.6, con la sesión iniciada caía una sola vez por sesión del navegador y después no volvía aunque se recargara o se cambiara de sección, así que parecía que había dejado de andar. Ahora se comporta igual que en la landing. Ver DT-124.
+
+---
+
 ## [1.41.6] — 2026-12-16
 
 ### Added

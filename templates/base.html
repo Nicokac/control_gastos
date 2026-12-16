@@ -138,7 +138,7 @@
     <script src="{% static 'js/main.js' %}?v={{ APP_VERSION }}"></script>
     <script src="{% static 'js/date_picker.js' %}?v={{ APP_VERSION }}"></script>
     {% if CHRISTMAS_SEASON %}
-    <script src="{% static 'js/navidad.js' %}?v={{ APP_VERSION }}" data-continuous="{% if user.is_authenticated %}0{% else %}1{% endif %}"></script>
+    <script src="{% static 'js/navidad.js' %}?v={{ APP_VERSION }}"></script>
     {% endif %}
     {% block extra_js %}{% endblock %}
 </body>
