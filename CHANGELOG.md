@@ -5,6 +5,14 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es/1.0.0/).
 
 ---
 
+## [1.41.6] — 2026-12-16
+
+### Added
+
+- **Nieve navideña en la web**: del 15/12 al 6/1 caen copos, arbolitos y destellos sobre la página. Sin sesión (landing, login, registro) caen sin parar; dentro de la app, una sola vez por sesión del navegador, para no molestar mientras se cargan gastos. No bloquea clics, queda debajo de modales y menús, los lectores de pantalla la ignoran y no aparece si el sistema pide reducir animaciones. JS y CSS en archivos aparte por la CSP de producción. Ver DT-124.
+
+---
+
 ## [1.41.5] — 2026-12-14
 
 ### Added

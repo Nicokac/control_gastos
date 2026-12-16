@@ -1,0 +1,29 @@
+/* Nieve de temporada (DT-124): se carga solo del 15/12 al 6/1 */
+.navidad-particula {
+    position: fixed;
+    top: -10vh;
+    z-index: 1035; /* sobre el navbar, debajo de offcanvas, modales y toasts */
+    color: #9ec5fe;
+    user-select: none;
+    pointer-events: none;
+    animation-name: caer-navidad;
+    animation-timing-function: linear;
+    animation-iteration-count: infinite;
+}
+
+@keyframes caer-navidad {
+    0% {
+        transform: translateY(0) rotate(0deg);
+        opacity: 1;
+    }
+    100% {
+        transform: translateY(110vh) rotate(360deg);
+        opacity: 0.3;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .navidad-particula {
+        display: none;
+    }
+}

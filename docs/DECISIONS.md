@@ -2603,12 +2603,19 @@ En Nuevo gasto la categoría se elige con tarjetas agrupadas por categoría padr
 
 ### DT-124 — Toques navideños en la app y en el ícono
 
-**Estado:** 🟡 En progreso (web y ficha de Play en v1.41.5; app pendiente)
+**Estado:** 🟡 En progreso (web y ficha de Play en v1.41.5 y v1.41.6; app pendiente)
 
 Agregar elementos navideños en temporada: como mínimo un gorro de Papá Noel en el ícono de la app y, si suma, detalles dentro de la app y la web.
 
 **Alcance decidido para 2026 (2026-12-14):**
 - **Web:** favicons navideños (32 y 192 px) del 15/12 al 6/1, con la fecha en hora de Argentina (`is_christmas_season` en `apps/core/context_processors.py`, variable `CHRISTMAS_SEASON` en `templates/base.html`). Se repite sola cada año. Los archivos tienen otro nombre (`favicon-*-navidad.png`), así el navegador no se queda con el favicon de siempre en caché. El de 32 px se usa aunque los adornos no se distingan a ese tamaño: decisión del usuario.
+- **Nieve en la web (v1.41.6, 2026-12-16):** copos, arbolitos y destellos que caen sobre la página, con la misma ventana de fechas (`static/js/navidad.js` y `static/css/navidad.css`, que se cargan solo si `CHRISTMAS_SEASON` es verdadero, así que se activa sola cada año). Partió de un snippet del usuario, con estos ajustes:
+  - JS y CSS en archivos estáticos y no inline: la CSP de producción no permite scripts inline (`CSP_SCRIPT_SRC` sin `unsafe-inline`).
+  - En la landing, el login y el registro (sin sesión) cae sin parar. Dentro de la app cae **una sola vez por sesión del navegador** (`sessionStorage`) y las partículas se borran al terminar, para no distraer mientras se cargan gastos ni gastar batería.
+  - `aria-hidden` en cada partícula, para que los lectores de pantalla no lean 40 copos; no se muestra con `prefers-reduced-motion`; 20 partículas en pantallas angostas en vez de 40.
+  - `z-index: 1035`: sobre el navbar, debajo del offcanvas, los modales y los toasts. `pointer-events: none`, así no bloquea clics.
+  - Los símbolos se escriben con escapes Unicode, no como emojis literales (regla de estilo del proyecto).
+  - Para cambiar las fechas se toca solo `is_christmas_season`; para desactivarla un año, se saca el bloque `{% if CHRISTMAS_SEASON %}` del script en `templates/base.html`.
 - **Ficha de Play:** ícono navideño cargado a mano en Play Console; el de siempre queda en `docs/play_store/icono_512.png` para volver a subirlo el 7/1 (ver `docs/FICHA_PLAY_STORE.md`).
 - **App:** no cambia este año. El logo solo aparece en el login, que casi nadie ve, y una versión nueva llegaba tarde por la revisión de Play. El ícono instalado tampoco cambia.
 - **Diseño:** hecho por el usuario en Canva, sin gorro (no encontró uno): estrella, arbolito, regalo, muñeco de jengibre, acebo y copos sobre el ícono de siempre. Los maestros de 1024 px están en `docs/brand/navidad/`. Los adornos salieron de SVG Repo (svgrepo.com, colección "christmas" multicolor). En SVG Repo cada ícono tiene su propia licencia (CC0, MIT, CC BY y otras), así que hay que confirmar la de cada adorno usado y dar atribución si alguno es CC BY.
