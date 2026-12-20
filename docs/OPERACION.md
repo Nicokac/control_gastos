@@ -135,9 +135,10 @@ Todos se pueden correr a mano: Actions → workflow → *Run workflow*.
 | Ver errores | Sentry, o Render → servicio → **Logs** |
 | Usuario bloqueado por intentos fallidos (axes, 5 intentos, 2 h) | Esperar el cooloff, o desde el admin de Django (`/admin/` → Axes → Access attempts) borrar sus intentos |
 | Probar un push a un usuario | En local con credenciales de Firebase: `python manage.py send_test_push` |
+| Ver cuántas personas usan la app | Desde la PC: cargar `DB_HOST`, `DB_NAME`, `DB_USER` y `DB_PASSWORD` en la terminal y correr `.\scripts\usage_report.ps1` (acepta `--days` y `--launch`). Solo lectura, sin datos personales. La primera vez, `pip install psycopg2-binary` |
 | Correr los recordatorios fuera de horario | Actions → Recordatorios push → *Run workflow* |
 
-Comandos de gestión del proyecto (en local): `seed_categories`, `generate_secret_key`, `axes_status`, `view_logs`, `ensure_superuser`, `send_recurring_reminders`, `send_test_push`.
+Comandos de gestión del proyecto (en local): `seed_categories`, `generate_secret_key`, `axes_status`, `view_logs`, `ensure_superuser`, `send_recurring_reminders`, `send_test_push`, `usage_report`.
 
 ---
 
