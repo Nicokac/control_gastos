@@ -22,6 +22,7 @@ from apps.notifications.models import (
 )
 from apps.notifications.services import send_push_to_user
 from apps.notifications.spending_alerts import current_financial_period
+from apps.reports.wrapped import MIN_EXPENSES, build_year_wrapped
 from apps.savings.models import RolloverSuggestionStatus
 from apps.savings.services import get_or_create_rollover_suggestion
 from apps.users.models import User
@@ -30,6 +31,8 @@ logger = logging.getLogger("apps.notifications")
 
 WEEKLY_TITLE = "Tu semana en gastos"
 PERIOD_START_TITLE = "Empezó tu nuevo período"
+# Primera semana de enero: después ya no se siente como un cierre de año.
+ANNUAL_LAST_DAY = 7
 # Canal de Android propio (mobile 1.28.0+38). Los teléfonos con una versión anterior no
 # lo tienen y FCM usa el canal por defecto del manifest, el de recordatorios.
 WEEKLY_SUMMARY_CHANNEL = "weekly_summary"
@@ -295,3 +298,114 @@ def send_period_start_notices(today: date | None = None) -> int:
 
     logger.info("PERIOD_START | date=%s sent=%s", today, sent)
     return sent
+
+
+def annual_title(year: int) -> str:
+    return f"Tu {year} en Control de Gastos"
+
+
+def wrapped_url(year: int) -> str:
+    return settings.SITE_URL.rstrip("/") + reverse("reports:wrapped", kwargs={"year": year})
+
+
+def build_annual_push_body(wrapped, emailed: bool) -> str:
+    # Sin montos, como el aviso de inicio de período: se ve en la pantalla bloqueada.
+    text = (
+        f"Cargaste {wrapped.expense_count} gastos en {wrapped.active_days} días "
+        f"y tu perfil del año fue «{wrapped.persona.title}»."
+    )
+    if emailed:
+        return f"{text} Te mandamos el resumen completo por email."
+    return f"{text} Miralo completo entrando a la web."
+
+
+def build_annual_email_body(user, wrapped) -> str:
+    return render_to_string(
+        "notifications/emails/annual_summary.txt",
+        {
+            "username": user.first_name or user.username,
+            "wrapped": wrapped,
+            "total": format_currency(wrapped.total_expense),
+            "top_category": wrapped.top_categories[0].name if wrapped.top_categories else "",
+            "wrapped_url": wrapped_url(wrapped.year),
+            "unsubscribe_url": unsubscribe_url(user),
+        },
+    )
+
+
+def annual_candidates(year: int):
+    """Usuarios con resúmenes activados, suficientes gastos en el año, algún canal y sin el resumen entregado."""
+    expenses_in_year = (
+        Expense.objects.filter(user=OuterRef("pk"), date__year=year)
+        .values("user")
+        .annotate(n=Count("id"))
+        .values("n")
+    )
+    return (
+        User.objects.filter(is_active=True, summaries_enabled=True)
+        .annotate(expenses_in_year=expenses_in_year)
+        .filter(expenses_in_year__gte=MIN_EXPENSES)
+        .filter(
+            Q(email_verified=True)
+            | Exists(DeviceToken.objects.filter(user=OuterRef("pk"), is_active=True))
+        )
+        .exclude(
+            Exists(
+                SummaryLog.objects.filter(
+                    user=OuterRef("pk"), kind=SummaryKind.ANNUAL, period_start=date(year, 1, 1)
+                )
+            )
+        )
+        .order_by("pk")
+    )
+
+
+def send_annual_summaries(today: date | None = None, batch_size: int = BATCH_SIZE) -> dict:
+    """Del 1 al 7 de enero envía "Tu año" del año que terminó, en tandas como el resumen semanal."""
+    today = today or timezone.localdate()
+    if today.month != 1 or today.day > ANNUAL_LAST_DAY:
+        return {"sent": 0, "remaining": 0}
+
+    year = today.year - 1
+    candidates = annual_candidates(year)
+    emails_left = EMAIL_DAILY_LIMIT - emails_sent_today(today)
+    title = annual_title(year)
+
+    sent = 0
+    for user in candidates[:batch_size]:
+        wrapped = build_year_wrapped(user, year)
+        emailed = False
+        if user.email_verified and user.email and emails_left > 0:
+            emailed = send_brevo_email(
+                user.email,
+                f"{title}: tu resumen del año",
+                build_annual_email_body(user, wrapped),
+            )
+            emails_left -= emailed
+        push_body = build_annual_push_body(wrapped, emailed)
+        pushed = bool(
+            send_push_to_user(
+                user,
+                title=title,
+                body=push_body,
+                data={"type": NotificationType.ANNUAL_SUMMARY, "year": str(year)},
+                channel_id=WEEKLY_SUMMARY_CHANNEL,
+            )
+        )
+        if not (pushed or emailed):
+            continue
+        SummaryLog.objects.create(
+            user=user,
+            kind=SummaryKind.ANNUAL,
+            period_start=date(year, 1, 1),
+            pushed=pushed,
+            emailed=emailed,
+        )
+        Notification.objects.create(
+            user=user, type=NotificationType.ANNUAL_SUMMARY, title=title, body=push_body
+        )
+        sent += 1
+
+    remaining = candidates.count()
+    logger.info("ANNUAL_SUMMARY | year=%s sent=%s remaining=%s", year, sent, remaining)
+    return {"sent": sent, "remaining": remaining}

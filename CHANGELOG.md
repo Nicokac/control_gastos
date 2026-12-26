@@ -5,6 +5,17 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es/1.0.0/).
 
 ---
 
+## [1.42.0] — 2026-12-26
+
+### Added
+
+- **Tu año, el resumen anual en historias**: una página a pantalla completa (`/dashboard/tu-ano/<año>/`), al estilo de los resúmenes de fin de año de las apps de música. Son pantallas de colores que avanzan solas o con un toque: gastos cargados y días con carga, racha más larga, total gastado e ingresos, categoría del año con el ranking de las 5 primeras, mes más caro y más tranquilo, día de la semana con más gasto, gasto más grande, ahorro o balance, un perfil del año (Ahorrista, Constante, Explorador, Fiel a una categoría o En marcha) y una tarjeta final para capturar. El cálculo vive en `apps/reports/wrapped.py` y usa 3 consultas. JS y CSS en archivos aparte por la CSP. Sin JS, las pantallas se ven una debajo de la otra. Ver D-024.
+- **Entradas**: una tarjeta en el dashboard del 20/12 al 31/1, si hay al menos 5 gastos en el año, y el botón "Tu <año>" en el Reporte Anual.
+- **Compartir sin montos**: el botón comparte un texto con la cantidad de gastos, los días con carga, el perfil y el link a la web (Web Share API, o lo copia si el navegador no la tiene). Respeta el botón de ocultar montos del dashboard.
+- **Envío del 1 al 7 de enero**: email con el link y notificación sin montos para quien tiene los resúmenes activados y al menos 5 gastos en el año, por el mismo cron y con el mismo tope diario de emails que el resumen semanal. Tipos nuevos `SummaryKind.ANNUAL` y `NotificationType.ANNUAL_SUMMARY` (migración `notifications` 0009). En la app, tocar la notificación solo abre la app (DT-125).
+
+---
+
 ## [1.41.8] — 2026-12-26
 
 ### Changed

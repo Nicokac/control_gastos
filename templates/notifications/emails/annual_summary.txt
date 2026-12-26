@@ -1,0 +1,18 @@
+{% autoescape off %}Hola {{ username }},
+
+Tu {{ wrapped.year }} en Control de Gastos ya está listo:
+
+- Cargaste {{ wrapped.expense_count }} gasto{{ wrapped.expense_count|pluralize }} en {{ wrapped.active_days }} día{{ wrapped.active_days|pluralize }} distinto{{ wrapped.active_days|pluralize }}.
+- En el año gastaste {{ total }}.
+{% if top_category %}- Tu categoría del año: {{ top_category }}.
+{% endif %}- Tu perfil: {{ wrapped.persona.title }}.
+
+Mirá el resto (tu mes más caro, el día que más gastás y tu gasto más grande) en historias:
+{{ wrapped_url }}
+
+¡Gracias por acompañarnos este año!
+Control de Gastos
+
+---
+Te llega este resumen porque tenés los resúmenes activados en Mi cuenta.
+Para no recibirlos más: {{ unsubscribe_url }}{% endautoescape %}

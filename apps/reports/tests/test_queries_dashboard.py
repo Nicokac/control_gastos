@@ -94,7 +94,8 @@ class TestDashboardQueries:
         from apps.reports.views import DashboardView
 
         # +5 por sugerencia de traslado de sobrante (DT-067, ver test de arriba)
-        with django_assert_max_num_queries(22):
+        # +1 del 20/12 al 31/1: si el usuario tiene datos para ofrecerle "Tu año"
+        with django_assert_max_num_queries(23):
             response = DashboardView.as_view()(request)
 
         assert response.status_code == 200

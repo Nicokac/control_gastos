@@ -1,0 +1,382 @@
+/* Tu año (resumen estilo "wrapped"). Página independiente: no carga Bootstrap ni main.css. */
+
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+html,
+body {
+    margin: 0;
+    background: #0b0b14;
+    color: #fff;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+.wr-story {
+    position: relative;
+    max-width: 480px;
+    margin: 0 auto;
+}
+
+/* Sin JS: las pantallas se ven una debajo de la otra. */
+.wr-slide {
+    min-height: 100vh;
+    min-height: 100dvh;
+    padding: 5.5rem 2rem 3rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 0.75rem;
+}
+
+/* Con JS: modo historia, una pantalla a la vez. */
+.wr-js {
+    height: 100vh;
+    height: 100dvh;
+    overflow: hidden;
+}
+
+.wr-js .wr-slide {
+    position: absolute;
+    inset: 0;
+    display: none;
+}
+
+.wr-js .wr-slide.is-active {
+    display: flex;
+    animation: wr-in 0.5s ease both;
+}
+
+.wr-js .wr-slide.is-active > * {
+    animation: wr-rise 0.6s ease both;
+}
+
+.wr-js .wr-slide.is-active > *:nth-child(2) { animation-delay: 0.12s; }
+.wr-js .wr-slide.is-active > *:nth-child(3) { animation-delay: 0.24s; }
+.wr-js .wr-slide.is-active > *:nth-child(4) { animation-delay: 0.36s; }
+.wr-js .wr-slide.is-active > *:nth-child(5) { animation-delay: 0.48s; }
+
+@keyframes wr-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+@keyframes wr-rise {
+    from { opacity: 0; transform: translateY(18px); }
+    to { opacity: 1; transform: none; }
+}
+
+/* Fondos: un degradé distinto por pantalla. */
+.wr-bg-1 { background: radial-gradient(circle at 20% 20%, #6610f2 0%, #1a0b3d 60%, #0b0b14 100%); }
+.wr-bg-2 { background: linear-gradient(160deg, #fd7e14 0%, #dc3545 100%); }
+.wr-bg-3 { background: linear-gradient(160deg, #0d6efd 0%, #20127a 100%); }
+.wr-bg-4 { background: linear-gradient(160deg, #20c997 0%, #0b5a4a 100%); }
+.wr-bg-5 { background: linear-gradient(160deg, #d63384 0%, #4a0f3a 100%); }
+.wr-bg-6 { background: linear-gradient(160deg, #ffc107 0%, #e8590c 100%); color: #1a1000; }
+.wr-bg-7 { background: linear-gradient(160deg, #28a745 0%, #0f3d1c 100%); }
+.wr-bg-8 { background: radial-gradient(circle at 80% 10%, #0dcaf0 0%, #6610f2 55%, #1a0b3d 100%); }
+.wr-bg-9 { background: linear-gradient(180deg, #1a0b3d 0%, #0b0b14 100%); }
+
+.wr-kicker {
+    margin: 0;
+    font-size: 1.15rem;
+    font-weight: 600;
+    opacity: 0.9;
+}
+
+.wr-huge {
+    margin: 0;
+    font-size: clamp(5rem, 28vw, 8.5rem);
+    font-weight: 900;
+    line-height: 0.9;
+    letter-spacing: -0.04em;
+}
+
+.wr-big {
+    margin: 0;
+    font-size: clamp(3rem, 15vw, 4.75rem);
+    font-weight: 900;
+    line-height: 1;
+    letter-spacing: -0.03em;
+    overflow-wrap: anywhere;
+}
+
+.wr-big.wr-amount {
+    font-size: clamp(2.2rem, 10.5vw, 4.25rem);
+}
+
+.wr-big-text {
+    font-size: clamp(2.4rem, 12vw, 3.75rem);
+}
+
+.wr-lead {
+    margin: 0;
+    font-size: 1.3rem;
+    font-weight: 600;
+    line-height: 1.35;
+}
+
+.wr-note {
+    margin: 0.5rem 0 0;
+    font-size: 1.05rem;
+    line-height: 1.4;
+    opacity: 0.92;
+}
+
+.wr-hint {
+    margin-top: 2.5rem;
+    font-size: 0.95rem;
+    opacity: 0.7;
+}
+
+.wr-cat-icon,
+.wr-persona-icon {
+    font-size: 4rem;
+    line-height: 1;
+}
+
+.wr-cat-icon {
+    width: 6rem;
+    height: 6rem;
+    display: grid;
+    place-items: center;
+    border-radius: 1.5rem;
+    background: #fff;
+}
+
+.wr-ranking {
+    margin: 1rem 0 0;
+    padding: 0;
+    list-style: none;
+    counter-reset: wr-rank 1;
+}
+
+.wr-ranking li {
+    counter-increment: wr-rank;
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.55rem 0;
+    border-top: 1px solid rgba(255, 255, 255, 0.25);
+    font-size: 1.05rem;
+    font-weight: 600;
+}
+
+.wr-ranking li span:first-child::before {
+    content: counter(wr-rank) ". ";
+    opacity: 0.7;
+}
+
+/* Progreso y barra superior */
+.wr-progress {
+    position: fixed;
+    top: 0.75rem;
+    left: 50%;
+    transform: translateX(-50%);
+    width: min(480px, 100%);
+    padding: 0 0.75rem;
+    display: flex;
+    gap: 4px;
+    z-index: 3;
+}
+
+.wr-progress span {
+    flex: 1;
+    height: 3px;
+    border-radius: 3px;
+    background: rgba(255, 255, 255, 0.35);
+    overflow: hidden;
+}
+
+.wr-progress span i {
+    display: block;
+    height: 100%;
+    width: 0;
+    background: #fff;
+}
+
+.wr-topbar {
+    position: fixed;
+    top: 1.5rem;
+    left: 50%;
+    transform: translateX(-50%);
+    width: min(480px, 100%);
+    padding: 0 1rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    z-index: 3;
+    color: #fff;
+}
+
+.wr-brand {
+    font-weight: 700;
+    font-size: 0.95rem;
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+}
+
+.wr-topbar-actions {
+    display: flex;
+    gap: 0.25rem;
+}
+
+.wr-icon-btn {
+    width: 2.5rem;
+    height: 2.5rem;
+    display: grid;
+    place-items: center;
+    border: 0;
+    border-radius: 50%;
+    background: rgba(0, 0, 0, 0.25);
+    color: #fff;
+    font-size: 1.15rem;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.wr-icon-btn:focus-visible,
+.wr-btn:focus-visible,
+.wr-nav:focus-visible {
+    outline: 3px solid #fff;
+    outline-offset: 2px;
+}
+
+/* Zonas para avanzar y retroceder tocando los costados (solo en modo historia) */
+.wr-nav {
+    display: none;
+}
+
+.wr-js .wr-nav {
+    display: block;
+    position: absolute;
+    top: 4.5rem;
+    bottom: 0;
+    border: 0;
+    background: transparent;
+    cursor: pointer;
+    z-index: 2;
+}
+
+.wr-js .wr-nav-prev { left: 0; width: 30%; }
+.wr-js .wr-nav-next { right: 0; width: 70%; }
+
+/* La última pantalla tiene botones: las zonas táctiles no la tapan. */
+.wr-js.is-last .wr-nav { display: none; }
+
+/* Tarjeta final para capturar */
+.wr-card {
+    margin-top: 0.5rem;
+    padding: 1.5rem;
+    border-radius: 1.5rem;
+    background: linear-gradient(150deg, #6610f2 0%, #d63384 55%, #fd7e14 100%);
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+}
+
+.wr-card-head {
+    display: flex;
+    justify-content: space-between;
+    font-weight: 700;
+    opacity: 0.9;
+}
+
+.wr-card-persona {
+    margin: 1.25rem 0;
+    font-size: 2rem;
+    font-weight: 900;
+    line-height: 1.1;
+}
+
+.wr-card-grid {
+    margin: 0;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+}
+
+.wr-card-grid dt {
+    font-size: 0.8rem;
+    opacity: 0.85;
+}
+
+.wr-card-grid dd {
+    margin: 0.15rem 0 0;
+    font-size: clamp(1rem, 4.6vw, 1.35rem);
+    font-weight: 800;
+    overflow-wrap: break-word;
+}
+
+.wr-card-foot {
+    margin: 1.25rem 0 0;
+    font-size: 0.85rem;
+    font-weight: 700;
+    opacity: 0.8;
+}
+
+.wr-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+    margin-top: 1.25rem;
+}
+
+.wr-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 3rem;
+    padding: 0.75rem 1.25rem;
+    border: 2px solid rgba(255, 255, 255, 0.8);
+    border-radius: 999px;
+    background: transparent;
+    color: #fff;
+    font: inherit;
+    font-weight: 700;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.wr-btn-primary {
+    border-color: #fff;
+    background: #fff;
+    color: #1a0b3d;
+}
+
+.wr-btn-link {
+    border-color: transparent;
+    opacity: 0.85;
+}
+
+.wr-share-note {
+    min-height: 1.2rem;
+    margin: 0.25rem 0 0;
+    text-align: center;
+    font-size: 0.9rem;
+}
+
+.wr-privacy {
+    margin: 0;
+    text-align: center;
+    font-size: 0.8rem;
+    opacity: 0.7;
+}
+
+/* Ocultar montos: el mismo botón de ojo que el tablero (DT-065). */
+.sensitive-amount {
+    white-space: nowrap;
+    transition: filter 0.15s ease;
+}
+
+body.amounts-hidden .sensitive-amount {
+    filter: blur(10px);
+    user-select: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .wr-js .wr-slide.is-active,
+    .wr-js .wr-slide.is-active > * {
+        animation: none;
+    }
+}

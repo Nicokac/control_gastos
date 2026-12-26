@@ -132,6 +132,7 @@ class NotificationType(models.TextChoices):
     INCOME_EXPECTED = "income_expected", "Ingreso fijo sin registrar"
     PERIOD_START = "period_start", "Inicio del período financiero"
     DAILY_REMINDER = "daily_reminder", "Recordatorio diario de carga"
+    ANNUAL_SUMMARY = "annual_summary", "Resumen del año"
 
 
 class Notification(TimestampMixin, models.Model):
@@ -215,6 +216,7 @@ class SummaryKind(models.TextChoices):
     WEEKLY = "weekly", "Semanal"
     PERIOD_START = "period_start", "Inicio del período financiero"
     DAILY_REMINDER = "daily_reminder", "Recordatorio diario de carga"
+    ANNUAL = "annual", "Resumen del año"
 
 
 class SummaryLog(TimestampMixin, models.Model):

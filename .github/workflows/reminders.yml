@@ -38,7 +38,8 @@ jobs:
             --header "X-Cron-Secret: $CRON_SECRET" \
             "${BASE_URL%/}/api/v1/notifications/cron/recurring-reminders/"
 
-      # Resumen semanal (D-023): de lunes a miércoles el endpoint entrega tandas de 25 usuarios
+      # Resumen semanal (D-023) de lunes a miércoles y Tu año (D-024) del 1 al 7 de enero:
+      # el endpoint entrega tandas de 25 usuarios
       # (cada request de Render tiene 60 s de límite). Se llama hasta que no quede nadie o
       # hasta que una tanda no entregue nada (tope diario de emails o proveedor caído);
       # los pendientes salen en la ejecución del día siguiente.

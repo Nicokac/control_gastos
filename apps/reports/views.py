@@ -7,10 +7,10 @@ from decimal import ROUND_HALF_UP, Decimal
 
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.db.models import Count, Q, Sum
-from django.http import HttpResponse
+from django.http import Http404, HttpResponse
 from django.urls import reverse
 from django.utils import timezone
-from django.views.generic import TemplateView
+from django.views.generic import RedirectView, TemplateView
 
 from apps.core.constants import Currency
 from apps.core.utils import (
@@ -28,6 +28,7 @@ from apps.savings.models import MovementType, Saving, SavingMovement, SavingStat
 from apps.savings.services import deposits_in_ars, get_or_create_rollover_suggestion
 
 from .insights import build_monthly_insights
+from .wrapped import build_year_wrapped, default_year, has_enough_data, season_year
 
 
 class DashboardView(LoginRequiredMixin, TemplateView):
@@ -140,6 +141,9 @@ class DashboardView(LoginRequiredMixin, TemplateView):
         context["monthly_insights"] = build_monthly_insights(
             user, selected_month, selected_year, today
         )
+        wrapped_year = season_year(today)
+        if wrapped_year and has_enough_data(user, wrapped_year):
+            context["wrapped_year"] = wrapped_year
 
         return context
 
@@ -1022,3 +1026,25 @@ class AnnualReportExportView(LoginRequiredMixin, TemplateView):
         )
         response["Content-Disposition"] = f'attachment; filename="reporte_anual_{year}.xlsx"'
         return response
+
+
+class WrappedView(LoginRequiredMixin, TemplateView):
+    """Tu año en formato de historias, al estilo de los resúmenes de fin de año."""
+
+    template_name = "reports/wrapped.html"
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        year = self.kwargs["year"]
+        if not 2020 <= year <= timezone.localdate().year:
+            raise Http404
+        user = self.request.user
+        context["wrapped"] = build_year_wrapped(user, year)
+        context["display_name"] = user.first_name or user.username
+        context["share_url"] = self.request.build_absolute_uri(reverse("core:landing"))
+        return context
+
+
+class WrappedLatestView(LoginRequiredMixin, RedirectView):
+    def get_redirect_url(self, *args, **kwargs):
+        return reverse("reports:wrapped", kwargs={"year": default_year(timezone.localdate())})

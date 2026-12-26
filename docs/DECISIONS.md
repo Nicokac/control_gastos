@@ -2690,3 +2690,35 @@ Hasta ahora, para saber cómo venía la semana o el mes había que entrar a la a
 
 ### Riesgo aceptado
 Si un usuario tiene push pero el tope de emails ya se alcanzó, recibe solo el push y no se le reenvía el email al día siguiente. El email no lleva el encabezado `List-Unsubscribe`, porque `send_brevo_email` no permite encabezados; la baja es por el link del pie.
+
+---
+
+## D-024 — Tu año: resumen anual en historias (estilo wrapped)
+
+**Fecha:** 2026-12-26
+**Estado:** ✅ Implementado (v1.42.0 web). En la app, tocar la notificación todavía no abre el resumen (DT-125).
+
+### Contexto
+Pedido del usuario a fin de año: un balance anual parecido a los resúmenes de fin de año de las apps de música. Hasta ahora solo existía el Reporte Anual, una tabla mes a mes que hay que ir a buscar. Tiene que estar publicado antes del 1/1 para que el envío salga ese día.
+
+### Decisión
+- **Página web, no pantalla de la app**: una versión nueva de la app no pasaba la revisión de Play antes del 1/1. La página (`templates/reports/wrapped.html`) no usa `base.html`: va a pantalla completa, sin menú, con fondo distinto por pantalla, barra de progreso, avance automático cada 7 s, toques a los costados, flechas del teclado y pausa. Con `prefers-reduced-motion` no hay animaciones ni avance automático. Sin JS se ve como una página larga.
+- **Qué muestra**: cálculo en `apps/reports/wrapped.py` (`build_year_wrapped`), año calendario por la fecha del gasto, montos en pesos con `amount_ars` y ahorro con `deposits_in_ars`, igual que el Reporte Anual. Agrupa en Python sobre una sola consulta de gastos, así que no depende de diferencias de fechas entre SQLite y PostgreSQL. Racha más larga: días seguidos con al menos un gasto.
+- **Perfil del año**, la primera regla que se cumple: Ahorrista (ahorro de 15% de los ingresos o más), Constante (14 días seguidos o 150 días con carga), Explorador (12 categorías o más), "Fiel a <categoría>" (una categoría con 40% o más) y En marcha para el resto. Da algo para compartir que no es un monto.
+- **Mínimo de 5 gastos** en el año (`MIN_EXPENSES`) para ofrecerlo y enviarlo. Con menos, la página muestra un aviso y un botón para cargar un gasto.
+- **Compartir sin montos**: el texto lleva cantidad de gastos, días y perfil, y el link a la landing. Los montos se ven en pantalla con `sensitive-amount`, así el botón de ojo los tapa antes de una captura; usa la misma preferencia guardada que el dashboard.
+- **Entradas**: tarjeta en el dashboard del 20/12 al 31/1 (`season_year`), solo con datos suficientes. Es 1 consulta más, y solo en esas fechas. Además, el botón "Tu <año>" en el Reporte Anual. `/dashboard/tu-ano/` redirige al año en curso en diciembre y al anterior el resto del año.
+- **Envío**: `send_annual_summaries` en `summaries.py`, del 1 al 7 de enero, por el endpoint del resumen semanal, que ahora suma los dos resultados. Reutiliza las tandas de 25, el tope de 200 emails por día, `SummaryLog` (tipo `annual`, inicio de período el 1/1 del año resumido) para no repetir y la preferencia `summaries_enabled` con su link de baja. El email lleva el link al resumen; el push no lleva montos y dice si el resumen llegó por email o hay que entrar a la web.
+
+### Alternativas descartadas
+- **Imagen para compartir generada en el servidor**: suma una dependencia de dibujo y expone montos si alguien la comparte sin mirar. La tarjeta final está pensada para capturarla.
+- **Comparar con el año anterior**: con la inflación, una comparación nominal en pesos confunde más de lo que informa.
+- **Año financiero** (con `financial_month_start_day`): el resumen de fin de año se entiende de enero a diciembre.
+
+### DT-125 — Tu año en la app
+
+**Estado:** ⏳ Pendiente
+
+La notificación `annual_summary` llega a la app instalada, pero `routeForPushData` no conoce el tipo: al tocarla se abre la app sin ir al resumen, y el historial le pone el ícono genérico. Se acepta porque la versión de la app no llegaba al 1/1, y el email lleva el link.
+
+**Camino de resolución:** en la próxima versión de la app, que el tipo `annual_summary` abra la página de la web con `url_launcher`, usando el `year` que ya manda el push, y sumarle un ícono en `iconForNotificationType`. Más adelante, si el resumen se usa, evaluar una pantalla nativa con los mismos datos expuestos por la API.

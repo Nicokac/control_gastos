@@ -19,6 +19,11 @@
                 {% endfor %}
             </select>
         </form>
+        {% if totals.expense %}
+        <a href="{% url 'reports:wrapped' year %}" class="btn btn-sm wrapped-btn">
+            <i class="bi bi-stars me-1"></i>Tu {{ year }}
+        </a>
+        {% endif %}
         <a href="{% url 'reports:annual_export' %}?year={{ year }}"
            class="btn btn-outline-success btn-sm" title="Exportar a Excel">
             <i class="bi bi-file-earmark-excel me-1"></i>Excel

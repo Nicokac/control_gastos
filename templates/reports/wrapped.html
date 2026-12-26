@@ -1,0 +1,164 @@
+{% load static currency_filters %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex">
+    <title>Tu {{ wrapped.year }} - Control de Gastos</title>
+    <link rel="icon" type="image/png" sizes="32x32" href="{% static 'img/icon/favicon-32.png' %}">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" integrity="sha384-4LISF5TTJX/fLmGSxO53rV4miRxdg84mZsxmO8Rx5jGtp/LbrixFETvWa5a6sESd" crossorigin="anonymous"> <!-- pragma: allowlist secret -->
+    <link rel="stylesheet" href="{% static 'css/wrapped.css' %}?v={{ APP_VERSION }}">
+</head>
+<body>
+<div class="wr-story" id="wrStory"
+     data-share-text="{% if wrapped.ready %}Mi {{ wrapped.year }} en Control de Gastos: registré {{ wrapped.expense_count }} gastos en {{ wrapped.active_days }} días y mi perfil del año fue «{{ wrapped.persona.title }}». ¿Y vos?{% endif %}"
+     data-share-url="{{ share_url }}">
+
+    <div class="wr-progress" aria-hidden="true"></div>
+
+    <div class="wr-topbar">
+        <span class="wr-brand"><i class="bi bi-wallet2" aria-hidden="true"></i> Tu {{ wrapped.year }}</span>
+        <div class="wr-topbar-actions">
+            {% if wrapped.ready %}
+            <button type="button" class="wr-icon-btn" id="wrPause" aria-label="Pausar">
+                <i class="bi bi-pause-fill" aria-hidden="true"></i>
+            </button>
+            <button type="button" class="wr-icon-btn" id="wrAmounts" aria-label="Ocultar montos">
+                <i class="bi bi-eye" aria-hidden="true"></i>
+            </button>
+            {% endif %}
+            <a href="{% url 'reports:dashboard' %}" class="wr-icon-btn" aria-label="Cerrar">
+                <i class="bi bi-x-lg" aria-hidden="true"></i>
+            </a>
+        </div>
+    </div>
+
+    {% if wrapped.ready %}
+
+    <section class="wr-slide wr-bg-1" aria-label="Inicio">
+        <p class="wr-kicker">Hola, {{ display_name }}</p>
+        <h1 class="wr-huge">{{ wrapped.year }}</h1>
+        <p class="wr-lead">Este fue tu año en Control de Gastos.</p>
+        <p class="wr-hint"><i class="bi bi-hand-index" aria-hidden="true"></i> Tocá para avanzar</p>
+    </section>
+
+    <section class="wr-slide wr-bg-2" aria-label="Constancia">
+        <p class="wr-kicker">Cargaste</p>
+        <p class="wr-big" data-count="{{ wrapped.expense_count }}">{{ wrapped.expense_count }}</p>
+        <p class="wr-lead">gasto{{ wrapped.expense_count|pluralize }} en {{ wrapped.active_days }} día{{ wrapped.active_days|pluralize }} distinto{{ wrapped.active_days|pluralize }}.</p>
+        {% if wrapped.longest_streak > 1 %}
+        <p class="wr-note"><i class="bi bi-fire" aria-hidden="true"></i> Tu racha más larga: {{ wrapped.longest_streak }} días seguidos.</p>
+        {% endif %}
+    </section>
+
+    <section class="wr-slide wr-bg-3" aria-label="Total gastado">
+        <p class="wr-kicker">En {{ wrapped.year }} gastaste</p>
+        <p class="wr-big wr-amount">{{ wrapped.total_expense|sensitive_whole_currency }}</p>
+        {% if wrapped.total_income %}
+        <p class="wr-lead">y registraste {{ wrapped.total_income|sensitive_whole_currency }} de ingresos.</p>
+        {% endif %}
+    </section>
+
+    {% with top=wrapped.top_categories.0 %}
+    <section class="wr-slide wr-bg-4" aria-label="Categoría del año">
+        <p class="wr-kicker">Tu categoría del año</p>
+        <i class="bi {{ top.icon }} wr-cat-icon" data-color="{{ top.color }}" aria-hidden="true"></i>
+        <p class="wr-big wr-big-text">{{ top.name }}</p>
+        <p class="wr-lead">{{ top.share }}% de lo que gastaste · {{ top.total|sensitive_whole_currency }}</p>
+        {% if wrapped.top_categories|length > 1 %}
+        <ol class="wr-ranking" start="2">
+            {% for category in wrapped.top_categories|slice:"1:" %}
+            <li><span>{{ category.name }}</span><span>{{ category.share }}%</span></li>
+            {% endfor %}
+        </ol>
+        {% endif %}
+    </section>
+    {% endwith %}
+
+    <section class="wr-slide wr-bg-5" aria-label="Meses">
+        <p class="wr-kicker">Tu mes más caro fue</p>
+        <p class="wr-big wr-big-text">{{ wrapped.top_month }}</p>
+        <p class="wr-lead">{{ wrapped.top_month_total|sensitive_whole_currency }} en gastos.</p>
+        {% if wrapped.calm_month %}
+        <p class="wr-note"><i class="bi bi-cloud-sun" aria-hidden="true"></i> El más tranquilo: {{ wrapped.calm_month }}, con {{ wrapped.calm_month_total|sensitive_whole_currency }}.</p>
+        {% endif %}
+    </section>
+
+    <section class="wr-slide wr-bg-6" aria-label="Hábitos">
+        <p class="wr-kicker">El día que más gastás es el</p>
+        <p class="wr-big wr-big-text">{{ wrapped.busiest_weekday|capfirst }}</p>
+        <p class="wr-lead">Tu gasto más grande del año:</p>
+        <p class="wr-note"><strong>{{ wrapped.biggest_description|default:"Sin descripción" }}</strong> · {{ wrapped.biggest_amount|sensitive_whole_currency }} · {{ wrapped.biggest_date|date:"j \d\e F" }}</p>
+    </section>
+
+    {% if wrapped.total_savings %}
+    <section class="wr-slide wr-bg-7" aria-label="Ahorro">
+        <p class="wr-kicker">Guardaste en tus metas</p>
+        <p class="wr-big wr-amount">{{ wrapped.total_savings|sensitive_whole_currency }}</p>
+        {% if wrapped.savings_rate %}
+        <p class="wr-lead">el {{ wrapped.savings_rate }}% de lo que ingresó en el año.</p>
+        {% endif %}
+    </section>
+    {% elif wrapped.total_income %}
+    <section class="wr-slide wr-bg-7" aria-label="Balance">
+        <p class="wr-kicker">Después de gastos y ahorros te {% if wrapped.balance >= 0 %}quedaron{% else %}faltaron{% endif %}</p>
+        <p class="wr-big wr-amount">{{ wrapped.balance_abs|sensitive_whole_currency }}</p>
+        <p class="wr-lead">{% if wrapped.balance >= 0 %}¿Y si el año que viene parte va a una meta de ahorro?{% else %}Mirá el Reporte Anual para ver en qué meses se fue.{% endif %}</p>
+    </section>
+    {% endif %}
+
+    <section class="wr-slide wr-bg-8" aria-label="Tu perfil">
+        <p class="wr-kicker">Tu perfil del año</p>
+        <i class="bi {{ wrapped.persona.icon }} wr-persona-icon" aria-hidden="true"></i>
+        <p class="wr-big wr-big-text">{{ wrapped.persona.title }}</p>
+        <p class="wr-lead">{{ wrapped.persona.text }}</p>
+    </section>
+
+    <section class="wr-slide wr-bg-9 wr-final" aria-label="Resumen">
+        <p class="wr-kicker">Tu {{ wrapped.year }} en una imagen</p>
+        <div class="wr-card">
+            <div class="wr-card-head">
+                <span>{{ display_name }}</span>
+                <span>{{ wrapped.year }}</span>
+            </div>
+            <div class="wr-card-persona"><i class="bi {{ wrapped.persona.icon }}" aria-hidden="true"></i> {{ wrapped.persona.title }}</div>
+            <dl class="wr-card-grid">
+                <div><dt>Gastos cargados</dt><dd>{{ wrapped.expense_count }}</dd></div>
+                <div><dt>Días con carga</dt><dd>{{ wrapped.active_days }}</dd></div>
+                <div><dt>Categoría top</dt><dd>{{ wrapped.top_categories.0.name }}</dd></div>
+                <div><dt>Mes más caro</dt><dd>{{ wrapped.top_month }}</dd></div>
+            </dl>
+            <p class="wr-card-foot">controldegastos.ar</p>
+        </div>
+        <div class="wr-actions">
+            <button type="button" class="wr-btn wr-btn-primary" id="wrShare"><i class="bi bi-share" aria-hidden="true"></i> Compartir</button>
+            <a href="{% url 'reports:annual' %}?year={{ wrapped.year }}" class="wr-btn">Ver el Reporte Anual</a>
+            <a href="{% url 'reports:dashboard' %}" class="wr-btn wr-btn-link">Volver al inicio</a>
+        </div>
+        <p class="wr-share-note" id="wrShareNote" role="status"></p>
+        <p class="wr-privacy">Al compartir se envía solo el texto, sin montos.</p>
+    </section>
+
+    {% else %}
+
+    <section class="wr-slide wr-bg-1 is-active" aria-label="Tu año">
+        <p class="wr-kicker">Tu {{ wrapped.year }}</p>
+        <h1 class="wr-big wr-big-text">Todavía falta un poco</h1>
+        <p class="wr-lead">Con al menos 5 gastos cargados en {{ wrapped.year }} armamos tu resumen del año.</p>
+        <div class="wr-actions">
+            <a href="{% url 'expenses:create' %}" class="wr-btn wr-btn-primary"><i class="bi bi-plus-lg" aria-hidden="true"></i> Cargar un gasto</a>
+            <a href="{% url 'reports:dashboard' %}" class="wr-btn wr-btn-link">Volver al inicio</a>
+        </div>
+    </section>
+
+    {% endif %}
+
+    {% if wrapped.ready %}
+    <button type="button" class="wr-nav wr-nav-prev" id="wrPrev" aria-label="Anterior"></button>
+    <button type="button" class="wr-nav wr-nav-next" id="wrNext" aria-label="Siguiente"></button>
+    {% endif %}
+</div>
+<script src="{% static 'js/wrapped.js' %}?v={{ APP_VERSION }}"></script>
+</body>
+</html>

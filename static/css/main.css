@@ -743,3 +743,34 @@ body.amounts-hidden .sensitive-amount {
     .amount-input input { font-size: 1.1rem; }
     .amount-input .input-group-text { font-size: 1.25rem !important; padding: 0.375rem 0.5rem; }
 }
+
+/* Tu año (resumen estilo wrapped): tarjeta del tablero y botón del Reporte Anual */
+.wrapped-banner {
+    padding: 1rem 1.25rem;
+    border-radius: 1rem;
+    background: linear-gradient(120deg, #6610f2 0%, #d63384 55%, #fd7e14 100%);
+    color: #fff;
+}
+
+.wrapped-banner:hover,
+.wrapped-banner:focus {
+    color: #fff;
+    filter: brightness(1.05);
+}
+
+.wrapped-banner-kicker {
+    letter-spacing: 0.08em;
+    opacity: 0.85;
+}
+
+.wrapped-btn {
+    background: linear-gradient(120deg, #6610f2 0%, #d63384 100%);
+    color: #fff;
+    border: 0;
+}
+
+.wrapped-btn:hover,
+.wrapped-btn:focus {
+    color: #fff;
+    filter: brightness(1.08);
+}

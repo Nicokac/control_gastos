@@ -17,7 +17,11 @@ from apps.notifications.reminders import (
     send_income_reminders,
     send_recurring_reminders,
 )
-from apps.notifications.summaries import send_period_start_notices, send_weekly_summaries
+from apps.notifications.summaries import (
+    send_annual_summaries,
+    send_period_start_notices,
+    send_weekly_summaries,
+)
 
 
 @extend_schema(tags=["notifications"])
@@ -134,7 +138,7 @@ class RecurringRemindersCronView(APIView):
 
 @extend_schema(exclude=True)
 class SummariesCronView(APIView):
-    """Envía una tanda de resúmenes semanales; GitHub Actions lo llama en bucle hasta que no queden."""
+    """Envía una tanda de resúmenes semanales y, en enero, del año; GitHub Actions lo llama en bucle hasta que no queden."""
 
     authentication_classes = []
     permission_classes = []
@@ -143,7 +147,14 @@ class SummariesCronView(APIView):
         secret = request.headers.get("X-Cron-Secret", "")
         if not settings.CRON_SECRET or not hmac.compare_digest(secret, settings.CRON_SECRET):
             return Response(status=status.HTTP_403_FORBIDDEN)
-        return Response(send_weekly_summaries())
+        weekly = send_weekly_summaries()
+        annual = send_annual_summaries()
+        return Response(
+            {
+                "sent": weekly["sent"] + annual["sent"],
+                "remaining": weekly["remaining"] + annual["remaining"],
+            }
+        )
 
 
 @extend_schema(exclude=True)

@@ -162,9 +162,20 @@ def exchange_rate_today(request):
     return JsonResponse(quote)
 
 
-APP_VERSION = "1.41.8"
+APP_VERSION = "1.42.0"
 
 WHATS_NEW = [
+    {
+        "version": "1.42.0",
+        "date": "Diciembre 2026",
+        "title": "Tu año en Control de Gastos",
+        "items": [
+            "Nuevo resumen del año en historias, como los de fin de año de la música: cuántos gastos cargaste, tu categoría del año, tu mes más caro, el día que más gastás y tu perfil",
+            'Lo encontrás en el inicio hasta fin de enero y en el Reporte Anual, con el botón "Tu 2026"',
+            "Podés compartirlo: se envía un texto con tus números de carga y tu perfil, nunca tus montos",
+            "El 1 de enero te llega por email y como notificación, si tenés los resúmenes activados",
+        ],
+    },
     {
         "version": "1.41.8",
         "date": "Diciembre 2026",
