@@ -1,7 +1,5 @@
 """Formularios para gastos compartidos."""
 
-from decimal import Decimal
-
 from django import forms
 from django.utils import timezone
 
@@ -90,11 +88,8 @@ class SharedExpenseForm(CurrencyFormMixin, forms.ModelForm):
             self.fields["category"].queryset = Category.get_expense_categories(user)
             self.fields["paid_by"].queryset = HouseholdMember.objects.filter(user=user)
 
-        # Mismos nombres que en Nuevo gasto: "ARS"/"USD" y la categoría sin "(Gasto)".
+        # Mismos nombres que en Nuevo gasto: "ARS"/"USD".
         self.fields["currency"].choices = [(c.value, c.value) for c in Currency]
-        self.fields["category"].label_from_instance = lambda category: category.name
-        self.fields["category"].widget.attrs["class"] = "form-select"
-        self.fields["category"].empty_label = "-- Seleccionar categoría --"
         self.fields["paid_by"].widget.attrs["class"] = "form-select"
         self.fields["paid_by"].empty_label = "Yo"
         self.fields["paid_by"].required = False
@@ -102,7 +97,9 @@ class SharedExpenseForm(CurrencyFormMixin, forms.ModelForm):
 
         if not self.instance.pk:
             self.fields["date"].initial = timezone.localdate()
-            self.fields["exchange_rate"].initial = Decimal("1.0000")
+            # El default 1 del modelo, oculto en pesos, se enviaba como cotización al pasar a USD.
+            self.initial.pop("exchange_rate", None)
+            self.fields["exchange_rate"].initial = None
             if user:
                 self.fields["currency"].initial = user.default_currency
 

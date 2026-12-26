@@ -8,6 +8,8 @@ from django.urls import reverse_lazy
 from django.utils import timezone
 from django.views.generic import CreateView, DeleteView, ListView, UpdateView, View
 
+from apps.categories.models import Category
+from apps.core.constants import CategoryType
 from apps.core.utils import get_month_name, get_months_choices, get_years_choices
 from apps.core.views import UserFormKwargsMixin
 
@@ -120,6 +122,9 @@ class SharedExpenseCreateView(LoginRequiredMixin, UserFormKwargsMixin, CreateVie
         context = super().get_context_data(**kwargs)
         context["is_edit"] = False
         context["has_members"] = HouseholdMember.objects.filter(user=self.request.user).exists()
+        context["categories_by_group"] = Category.get_categories_by_group(
+            self.request.user, CategoryType.EXPENSE
+        )
         return context
 
     def form_valid(self, form):
@@ -147,6 +152,9 @@ class SharedExpenseUpdateView(LoginRequiredMixin, UserFormKwargsMixin, UpdateVie
         context = super().get_context_data(**kwargs)
         context["is_edit"] = True
         context["has_members"] = HouseholdMember.objects.filter(user=self.request.user).exists()
+        context["categories_by_group"] = Category.get_categories_by_group(
+            self.request.user, CategoryType.EXPENSE
+        )
         return context
 
     def form_valid(self, form):

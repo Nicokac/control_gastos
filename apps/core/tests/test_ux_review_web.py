@@ -104,12 +104,17 @@ class TestCrearCategoriaDesdeElGasto:
 
 @pytest.mark.django_db
 class TestFormularioCompartidoComoElDeGastos:
-    def test_moneda_con_codigo_y_categoria_sin_tipo(self, user, expense_category):
+    def test_moneda_con_codigo(self, user):
         form = SharedExpenseForm(user=user)
         assert [label for _, label in form.fields["currency"].choices] == ["ARS", "USD"]
-        labels = [label for _, label in form.fields["category"].choices]
-        assert expense_category.name in labels
-        assert not any("(Gasto)" in str(label) for label in labels)
+
+    def test_categoria_con_las_mismas_tarjetas(self, authenticated_client, expense_category):
+        html = authenticated_client.get(reverse("shared_expenses:create")).content.decode()
+        assert 'class="category-btn"' in html
+        assert 'id="category-search"' in html
+        assert f'value="{expense_category.pk}"' in html
+        assert "(Gasto)" not in html
+        assert f"{reverse('categories:create')}?next={reverse('shared_expenses:create')}" in html
 
 
 @pytest.mark.django_db

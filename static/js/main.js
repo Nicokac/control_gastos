@@ -277,6 +277,9 @@ function initTransactionForms() {
     if (document.getElementById('incomeForm')) {
         initTransactionForm('incomeForm');
     }
+    if (document.getElementById('sharedExpenseForm')) {
+        initTransactionForm('sharedExpenseForm');
+    }
 }
 
 /**

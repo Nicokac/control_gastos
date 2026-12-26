@@ -5,6 +5,18 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es/1.0.0/).
 
 ---
 
+## [1.41.8] — 2026-12-26
+
+### Changed
+
+- **Nuevo gasto compartido elige la categoría con tarjetas**: antes era una lista desplegable, distinta de Nuevo gasto. Ahora usa las mismas tarjetas agrupadas, el buscador y el link para crear una categoría. El bloque sale a `templates/components/category_picker.html`, que comparten los formularios de gasto, ingreso y gasto compartido. Ver DT-123.
+
+### Fixed
+
+- **Gasto compartido en dólares guardado con cotización 1**: el campo de la cotización estaba escondido y ningún script lo mostraba al elegir USD, así que se enviaba el valor inicial (1) y el gasto quedaba valuado como si un dólar valiera un peso. Ahora el formulario usa el mismo script que Nuevo gasto: con USD muestra el campo, trae la cotización oficial y la valida antes de enviar. El alta ya no arranca con cotización 1: si falla la consulta del dólar oficial, hay que escribirla. Los gastos compartidos en dólares cargados antes desde la web pueden tener cotización 1 y conviene revisarlos.
+
+---
+
 ## [1.41.7] — 2026-12-16
 
 ### Changed

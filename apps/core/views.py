@@ -162,9 +162,18 @@ def exchange_rate_today(request):
     return JsonResponse(quote)
 
 
-APP_VERSION = "1.41.7"
+APP_VERSION = "1.41.8"
 
 WHATS_NEW = [
+    {
+        "version": "1.41.8",
+        "date": "Diciembre 2026",
+        "title": "Gastos compartidos como un gasto común",
+        "items": [
+            "Al cargar un gasto compartido, la categoría se elige con las mismas tarjetas y el mismo buscador que en Nuevo gasto",
+            "Si el gasto compartido es en dólares, ahora aparece el campo de la cotización. Antes quedaba escondido y el gasto se guardaba como si un dólar valiera un peso",
+        ],
+    },
     {
         "version": "1.41.3",
         "date": "Diciembre 2026",

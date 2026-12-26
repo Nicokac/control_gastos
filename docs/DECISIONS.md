@@ -1875,7 +1875,7 @@ El miembro no puede cargar gastos por su cuenta ni ver el historial. Si el dueñ
 ## D-019 — Notificaciones push: diseño y Fase A (registro de token)
 
 **Fecha:** 2026-10-30
-**Estado:** 🚧 En progreso (Fases A-D completas en `develop`, Mobile 1.26.0+34; pendientes el lanzamiento y la Fase E)
+**Estado:** ✅ Implementado (Fases A-D en Mobile 1.26.0+34, publicada el 2026-11-09; Fase E completa en Mobile 1.36.0+47 / Web 1.40.0)
 
 ### Contexto
 El proyecto no tenía ningún sistema de notificaciones (push, email proactivo, ni recordatorios programados) — todo lo relacionado a "alertas" (`monthly_alert_threshold`, `alert_threshold`) es puramente pasivo: se calcula y muestra solo cuando el usuario abre el dashboard. Se decidió construir la primera notificación proactiva real: recordatorio push de gastos fijos próximos a vencer.
@@ -1961,7 +1961,8 @@ El proyecto no tenía ningún sistema de notificaciones (push, email proactivo, 
 - Verificado en emulador: punto en la campanita, aviso nuevo resaltado, punto que desaparece al volver, interruptor persistido en el backend y navegación a Gastos fijos.
 
 
-### Lanzamiento de la Mobile 1.26.0+34 (pendiente)
+### Lanzamiento de la Mobile 1.26.0+34 (hecho, 2026-11-09)
+Se siguió este orden; queda como referencia para futuras versiones que dependan de endpoints nuevos.
 1. Merge de `develop` a `main`: despliega las migraciones (`notifications` 0002-0003, `users` 0005), los endpoints nuevos y el workflow `reminders.yml`. `FIREBASE_CREDENTIALS_PATH` y `CRON_SECRET` ya están cargados en Render y en GitHub.
 2. Disparar a mano el workflow "Recordatorios push" desde Actions y comprobar que responde `{"sent": N}`.
 3. Recién después, compilar el AAB 1.26.0+34 y subirlo a Play Console. Si se publica antes del deploy, la app pide endpoints que todavía no existen en producción.
@@ -2591,13 +2592,19 @@ Hoy los gastos compartidos son solo del hogar del usuario (`HouseholdMember`, DT
 
 ### DT-123 — Categorías como tarjetas en Nuevo gasto compartido
 
-**Estado:** ⏳ Pendiente
+**Estado:** ✅ Resuelto (v1.41.8)
 
 En Nuevo gasto la categoría se elige con tarjetas agrupadas por categoría padre, con buscador y link para crear una nueva (`templates/expenses/expense_form.html` + `static/js/transaction_form.js`). En Nuevo gasto compartido sigue siendo un `<select>` (`{{ form.category }}` en `templates/shared_expenses/shared_expense_form.html`).
 
 **Why:** hallazgo 14 de la revisión de UX con Lucas y Caro (`docs/ux_reviews/2026-12-06-web-lucas-caro.md`): quien usa los dos formularios encuentra dos formas distintas de hacer lo mismo. En v1.41.3 se resolvió la otra mitad (moneda ARS/USD, categorías sin "(Gasto)", monto grande) y esta quedó afuera porque necesita más cambios que un ajuste visual.
 
 **Camino de resolución:** que la vista de compartidos pase al contexto las categorías agrupadas igual que la de gastos y que el template use el mismo bloque de tarjetas, sacándolo a un parcial compartido por los formularios de gasto, ingreso y gasto compartido. Revisar que `transaction_form.js` no dependa de otros campos del formulario de gasto antes de cargarlo en compartidos. Cubrir con tests que el formulario compartido muestre las tarjetas y que guarde la categoría elegida.
+
+**Resolución:** el bloque de tarjetas sale a `templates/components/category_picker.html`, con el link de vuelta y los textos como parámetros (`next_url`, `noun`, `kind`). Lo usan los formularios de gasto, ingreso y gasto compartido. Las vistas de compartidos pasan `categories_by_group` igual que la de gastos (mismo conjunto que el queryset del formulario: subcategorías de gasto, sin las ocultas). El formulario de compartidos toma el id `sharedExpenseForm`, que `main.js` inicializa con `initTransactionForm`, y la tarjeta elegida se marca en azul, el color de la sección. Se sacó la configuración del `<select>` de categoría de `SharedExpenseForm`, que ya no se dibuja.
+
+**Bug encontrado al conectar el script:** el campo de cotización del formulario de compartidos (`exchange-rate-row`) estaba oculto desde la v1.6.0 y ningún script lo mostraba. Con USD se enviaba el valor inicial 1 y el gasto quedaba valuado a $1 por dólar. Ahora usa el mismo bloque que Nuevo gasto (`exchangeRateField`): aparece con USD, trae la cotización oficial y se valida antes de enviar. Además, el alta ya no arranca con `exchange_rate` en 1: si falla la consulta del dólar oficial, el campo queda vacío y la validación exige escribirlo, en vez de volver a mandar 1 (en pesos, `clean_exchange_rate` sigue forzando 1). Verificado en el navegador guardando un gasto de USD 100. Los gastos compartidos en dólares cargados antes desde la web pueden tener cotización 1.
+
+**Tests:** tarjetas y buscador en el alta, categoría guardada, categorías ajenas ocultas, categoría actual marcada al editar, cotización oculta en pesos y visible en dólares, cotización guardada y USD sin cotización rechazado (`apps/shared_expenses/tests.py`, `apps/core/tests/test_ux_review_web.py`).
 
 ---
 

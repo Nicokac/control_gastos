@@ -4,7 +4,7 @@
 {% block title %}{% if is_edit %}Editar{% else %}Nuevo{% endif %} Gasto Compartido - Control de Gastos{% endblock %}
 
 {% block extra_js %}
-<script src="{% static 'js/transaction_form.js' %}"></script>
+<script src="{% static 'js/transaction_form.js' %}?v={{ APP_VERSION }}"></script>
 {% endblock %}
 
 {% block content %}
@@ -26,7 +26,7 @@
 
         <div class="card">
             <div class="card-body p-4">
-                <form method="post" novalidate>
+                <form method="post" novalidate id="sharedExpenseForm">
                     {% csrf_token %}
 
                     {% if form.non_field_errors %}
@@ -45,9 +45,26 @@
                         {% if form.amount.errors %}<div class="invalid-feedback d-block">{{ form.amount.errors.0 }}</div>{% endif %}
                     </div>
 
-                    <div class="mb-3" id="exchange-rate-row" style="display:none">
-                        <label class="form-label fw-semibold">Cotización (ARS por USD)</label>
-                        {{ form.exchange_rate }}
+                    <div class="mb-3 {% if form.currency.value != 'USD' %}d-none{% endif %}" id="exchangeRateField">
+                        <label class="form-label fw-semibold">Cotización del dólar <span class="text-muted fw-normal">(oficial, editable)</span></label>
+                        <div class="input-group">
+                            <span class="input-group-text">1 USD =</span>
+                            <input type="text"
+                                   name="exchange_rate"
+                                   id="id_exchange_rate"
+                                   class="form-control text-end {% if form.exchange_rate.errors %}is-invalid{% endif %}"
+                                   placeholder="0,00"
+                                   inputmode="decimal"
+                                   autocomplete="off"
+                                   value="{{ form.exchange_rate.value|default:'' }}"
+                                   {% if object %}data-saved-rate="{{ object.exchange_rate }}"{% endif %}
+                                   {% if form.currency.value != 'USD' %}disabled{% endif %}>
+                            <span class="input-group-text">ARS</span>
+                        </div>
+                        {% if form.exchange_rate.errors %}<div class="text-danger small mt-1">{{ form.exchange_rate.errors.0 }}</div>{% endif %}
+                        <div id="exchangeRateHint" class="text-muted small mt-1 d-none">
+                            <i class="bi bi-clock me-1"></i><span id="exchangeRateUpdatedAt"></span>
+                        </div>
                     </div>
 
                     <div class="mb-3">
@@ -56,11 +73,8 @@
                         {% if form.description.errors %}<div class="invalid-feedback d-block">{{ form.description.errors.0 }}</div>{% endif %}
                     </div>
 
-                    <div class="mb-3">
-                        <label class="form-label fw-semibold">Categoría</label>
-                        {{ form.category }}
-                        {% if form.category.errors %}<div class="invalid-feedback d-block">{{ form.category.errors.0 }}</div>{% endif %}
-                    </div>
+                    {% url 'shared_expenses:create' as category_next %}
+                    {% include "components/category_picker.html" with next_url=category_next noun="gasto compartido" kind="gasto" %}
 
                     <div class="mb-3">
                         <label class="form-label fw-semibold">¿Quién pagó?</label>

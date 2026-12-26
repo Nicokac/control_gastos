@@ -442,6 +442,17 @@ form#incomeForm .category-btn:hover .btn {
     border-color: var(--bs-success);
 }
 
+/* Shared expense category selected */
+form#sharedExpenseForm .category-btn input[type="radio"]:checked + .btn {
+    border-color: var(--bs-primary);
+    background-color: rgba(13, 110, 253, 0.1);
+    color: var(--bs-primary);
+}
+
+form#sharedExpenseForm .category-btn:hover .btn {
+    border-color: var(--bs-primary);
+}
+
 /* Category group header */
 .category-group-header {
     font-size: 0.7rem;

@@ -211,7 +211,73 @@ class TestSharedExpenseCreateView:
         }
         response = authenticated_client.post(self.url, data)
         assert response.status_code == 302
-        assert SharedExpense.objects.filter(description="Agua", user=user).exists()
+        expense = SharedExpense.objects.get(description="Agua", user=user)
+        assert expense.category == expense_category
+
+    def test_categorias_como_tarjetas_agrupadas(self, authenticated_client, expense_category):
+        response = authenticated_client.get(self.url)
+        html = response.content.decode()
+        groups = response.context["categories_by_group"]
+        assert any(expense_category in entry["subcategories"] for entry in groups)
+        assert 'type="radio"' in html
+        assert f'value="{expense_category.pk}"' in html
+        assert '<select name="category"' not in html
+
+    def test_no_muestra_categorias_ajenas(
+        self, authenticated_client, other_user, expense_category_factory
+    ):
+        other_cat = expense_category_factory(other_user, name="Ajena del otro")
+        html = authenticated_client.get(self.url).content.decode()
+        assert "Ajena del otro" not in html
+        assert f'value="{other_cat.pk}"' not in html
+
+    def test_cotizacion_oculta_y_deshabilitada_en_pesos(self, authenticated_client):
+        html = authenticated_client.get(self.url).content.decode()
+        assert 'class="mb-3 d-none" id="exchangeRateField"' in html
+        assert 'id="sharedExpenseForm"' in html
+
+    def test_cotizacion_arranca_vacia_para_no_enviar_uno(self, authenticated_client):
+        html = authenticated_client.get(self.url).content.decode()
+        start = html.index('id="id_exchange_rate"')
+        assert 'value=""' in html[start : html.index(">", start)]
+
+    def test_en_pesos_guarda_cotizacion_uno(self, authenticated_client, user, expense_category):
+        data = {
+            "date": "2026-06-01",
+            "description": "Verdulería",
+            "amount": "1500",
+            "currency": "ARS",
+            "category": expense_category.pk,
+        }
+        assert authenticated_client.post(self.url, data).status_code == 302
+        expense = SharedExpense.objects.get(description="Verdulería", user=user)
+        assert expense.exchange_rate == Decimal("1")
+
+    def test_guarda_la_cotizacion_en_dolares(self, authenticated_client, user, expense_category):
+        data = {
+            "date": "2026-06-01",
+            "description": "Pasajes",
+            "amount": "100",
+            "currency": "USD",
+            "exchange_rate": "1250.50",
+            "category": expense_category.pk,
+        }
+        response = authenticated_client.post(self.url, data)
+        assert response.status_code == 302
+        expense = SharedExpense.objects.get(description="Pasajes", user=user)
+        assert expense.exchange_rate == Decimal("1250.50")
+
+    def test_dolares_sin_cotizacion_rechazado(self, authenticated_client, expense_category):
+        data = {
+            "date": "2026-06-01",
+            "description": "Pasajes",
+            "amount": "100",
+            "currency": "USD",
+            "category": expense_category.pk,
+        }
+        response = authenticated_client.post(self.url, data)
+        assert response.status_code == 200
+        assert "exchange_rate" in response.context["form"].errors
 
     def test_form_invalido_muestra_error(self, authenticated_client, expense_category):
         data = {
@@ -245,6 +311,22 @@ class TestSharedExpenseUpdateView:
         assert response.status_code == 302
         shared_expense.refresh_from_db()
         assert shared_expense.description == "Supermercado actualizado"
+
+    def test_marca_la_categoria_actual(self, authenticated_client, shared_expense):
+        url = reverse("shared_expenses:update", kwargs={"pk": shared_expense.pk})
+        html = authenticated_client.get(url).content.decode()
+        start = html.index(f'value="{shared_expense.category.pk}"')
+        assert "checked" in html[start : html.index(">", start)]
+
+    def test_en_dolares_muestra_la_cotizacion(self, authenticated_client, shared_expense):
+        shared_expense.currency = "USD"
+        shared_expense.exchange_rate = Decimal("1200")
+        shared_expense.save()
+        url = reverse("shared_expenses:update", kwargs={"pk": shared_expense.pk})
+        html = authenticated_client.get(url).content.decode()
+        assert 'class="mb-3 " id="exchangeRateField"' in html
+        start = html.index('id="id_exchange_rate"')
+        assert "disabled" not in html[start : html.index(">", start)]
 
     def test_no_puede_editar_ajeno(
         self, authenticated_client, other_user, expense_category_factory
