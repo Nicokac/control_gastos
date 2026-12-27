@@ -130,6 +130,38 @@ void main() {
     test('sin tipo no navega', () {
       expect(routeForPushData({}), isNull);
     });
+
+    test('Tu año no tiene pantalla en la app', () {
+      expect(routeForPushData({'type': 'annual_summary'}), isNull);
+    });
+  });
+
+  group('webUrlForPushData', () {
+    test('Tu año abre el resumen del año que manda el push', () {
+      expect(
+        webUrlForPushData({'type': 'annual_summary', 'year': '2026'}).toString(),
+        'https://controldegastos.ar/dashboard/tu-ano/2026/',
+      );
+    });
+
+    test('Tu año sin año abre el último resumen', () {
+      expect(
+        webUrlForPushData({'type': 'annual_summary'}).toString(),
+        'https://controldegastos.ar/dashboard/tu-ano/',
+      );
+    });
+
+    test('un año que no es número no se pone en el link', () {
+      expect(
+        webUrlForPushData({'type': 'annual_summary', 'year': '../x'}).toString(),
+        'https://controldegastos.ar/dashboard/tu-ano/',
+      );
+    });
+
+    test('los avisos con pantalla en la app no abren la web', () {
+      expect(webUrlForPushData({'type': 'weekly_summary'}), isNull);
+      expect(webUrlForPushData({}), isNull);
+    });
   });
 
   group('PushNotificationService — unregisterDevice', () {

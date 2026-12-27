@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/theme/app_semantic_colors.dart';
 import '../../../core/widgets/empty_state.dart';
@@ -104,6 +105,7 @@ IconData iconForNotificationType(String? type) {
     'income_expected' => Icons.payments_outlined,
     'period_start' => Icons.savings_outlined,
     'daily_reminder' => Icons.edit_note,
+    'annual_summary' => Icons.celebration_outlined,
     _ => Icons.event_repeat,
   };
 }
@@ -169,6 +171,7 @@ class _NotificationTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final unread = notification['read_at'] == null;
     final route = routeForPushData({'type': notification['type']});
+    final webUrl = webUrlForPushData({'type': notification['type']});
     final created = DateTime.parse(notification['created_at'] as String);
     final colorScheme = Theme.of(context).colorScheme;
     final colors = context.semanticColors;
@@ -199,9 +202,11 @@ class _NotificationTile extends StatelessWidget {
         style: Theme.of(context).textTheme.bodySmall,
       ),
       isThreeLine: true,
-      onTap: route == null
-          ? null
-          : () => route == '/dashboard' ? context.go(route) : context.push(route),
+      onTap: webUrl != null
+          ? () => launchUrl(webUrl, mode: LaunchMode.externalApplication)
+          : route == null
+              ? null
+              : () => route == '/dashboard' ? context.go(route) : context.push(route),
     );
   }
 }

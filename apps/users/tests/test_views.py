@@ -87,6 +87,36 @@ class TestCustomLoginView:
 
 
 @pytest.mark.django_db
+class TestLoginRedirect:
+    """Después de entrar vuelve a la página que pidió el login, como el link del email anual."""
+
+    password = "TestPass123!"  # pragma: allowlist secret
+
+    def _login(self, client, next_url=None):
+        from axes.models import AccessAttempt
+
+        AccessAttempt.objects.all().delete()
+        User.objects.create_user(email="next@example.com", username="next", password=self.password)
+        url = reverse("users:login")
+        if next_url:
+            url += f"?next={next_url}"
+        return client.post(url, {"username": "next", "password": self.password})
+
+    def test_vuelve_a_la_pagina_pedida(self, client):
+        response = self._login(client, "/dashboard/tu-ano/2026/")
+        assert response.status_code == 302
+        assert response.url == "/dashboard/tu-ano/2026/"
+
+    def test_sin_next_va_al_dashboard(self, client):
+        response = self._login(client)
+        assert response.url == reverse("reports:dashboard")
+
+    def test_next_a_otro_sitio_va_al_dashboard(self, client):
+        response = self._login(client, "https://evil.example.com/")
+        assert response.url == reverse("reports:dashboard")
+
+
+@pytest.mark.django_db
 class TestCustomLogoutView:
     """Tests para la vista de logout."""
 

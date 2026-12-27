@@ -5,6 +5,18 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es/1.0.0/).
 
 ---
 
+## [1.42.2 / Mobile 1.37.3+52] — 2026-12-27
+
+### Fixed
+
+- **El login vuelve a la página que lo pidió**: al entrar a una página sin sesión, la web mandaba al login con `?next=`, pero después de entrar iba siempre al dashboard porque la vista fijaba el destino. Ahora respeta `next` si es del mismo sitio (`next_page` en `CustomLoginView`) y, si no hay, sigue yendo al dashboard. Lo necesitan el link del email de Tu año y la notificación de la app, que abren el resumen en un navegador donde puede no haber sesión.
+
+### Changed
+
+- **Mobile: la notificación de Tu año abre el resumen**: tocarla, o tocar "Ver" con la app abierta, abre en el navegador la página del año que manda el push (`webUrlForPushData`). En el historial tiene ícono propio y abre el último resumen, porque el historial no guarda el año. Resuelve DT-125.
+
+---
+
 ## [1.42.1] — 2026-12-26
 
 ### Fixed

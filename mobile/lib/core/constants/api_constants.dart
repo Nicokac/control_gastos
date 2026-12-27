@@ -6,6 +6,7 @@ class ApiConstants {
 
   // Resumen de novedades de la versión actual (DT-068) — actualizar junto con el bump de pubspec.yaml.
   static const String latestReleaseSummary =
+      'Tu año: del 1 al 7 de enero te llega una notificación con el resumen de tu año. Al tocarla se abre en el navegador. '
       'Nuevo recordatorio diario: si lo activás en Notificaciones, a las 22 te avisamos cuando ese día no cargaste ningún gasto. '
       'Y en Acerca de ahora podés recomendar la app a quien quieras o calificarla en Google Play. '
       'Además, en Categorías ves cuánto llevás gastado de cada límite, y al pagar un gasto fijo podés corregir el monto.';

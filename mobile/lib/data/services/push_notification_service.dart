@@ -4,6 +4,7 @@ import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../core/constants/api_constants.dart';
 import '../repositories/notification_repository.dart';
 
 const _kRegisteredFidKey = 'push_registered_fid';
@@ -19,6 +20,14 @@ String? routeForPushData(Map<String, dynamic> data) {
     'period_start' => '/dashboard',
     _ => null,
   };
+}
+
+/// Avisos que se abren en la web porque la app no tiene esa pantalla (DT-125).
+Uri? webUrlForPushData(Map<String, dynamic> data) {
+  if (data['type'] != 'annual_summary') return null;
+  // El historial no guarda el año: sin él, la web abre el último resumen.
+  final year = int.tryParse('${data['year'] ?? ''}');
+  return Uri.parse('${ApiConstants.websiteUrl}/dashboard/tu-ano/${year == null ? '' : '$year/'}');
 }
 
 /// Registra el dispositivo en Firebase y le informa al backend su

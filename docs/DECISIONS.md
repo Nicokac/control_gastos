@@ -2696,7 +2696,7 @@ Si un usuario tiene push pero el tope de emails ya se alcanzó, recibe solo el p
 ## D-024 — Tu año: resumen anual en historias (estilo wrapped)
 
 **Fecha:** 2026-12-26
-**Estado:** ✅ Implementado (v1.42.0 web). En la app, tocar la notificación todavía no abre el resumen (DT-125).
+**Estado:** ✅ Implementado (v1.42.0 web). En la app, tocar la notificación abre el resumen desde Mobile 1.37.3+52 (DT-125).
 
 ### Contexto
 Pedido del usuario a fin de año: un balance anual parecido a los resúmenes de fin de año de las apps de música. Hasta ahora solo existía el Reporte Anual, una tabla mes a mes que hay que ir a buscar. Tiene que estar publicado antes del 1/1 para que el envío salga ese día.
@@ -2717,8 +2717,10 @@ Pedido del usuario a fin de año: un balance anual parecido a los resúmenes de 
 
 ### DT-125 — Tu año en la app
 
-**Estado:** ⏳ Pendiente
+**Estado:** ✅ Resuelto (v1.42.2 / Mobile 1.37.3+52)
 
 La notificación `annual_summary` llega a la app instalada, pero `routeForPushData` no conoce el tipo: al tocarla se abre la app sin ir al resumen, y el historial le pone el ícono genérico. Se acepta porque la versión de la app no llegaba al 1/1, y el email lleva el link.
 
 **Camino de resolución:** en la próxima versión de la app, que el tipo `annual_summary` abra la página de la web con `url_launcher`, usando el `year` que ya manda el push, y sumarle un ícono en `iconForNotificationType`. Más adelante, si el resumen se usa, evaluar una pantalla nativa con los mismos datos expuestos por la API.
+
+**Resolución:** `webUrlForPushData` en `push_notification_service.dart` arma el link a `/dashboard/tu-ano/<año>/` con el `year` del push, y la app lo abre con `url_launcher` al tocar la notificación, el "Ver" del aviso con la app abierta o el ítem del historial. El historial no guarda el año y abre `/dashboard/tu-ano/`, que redirige al último resumen. El navegador no comparte la sesión de la app: si pide entrar, el login ahora respeta `next` y vuelve al resumen. Ícono `celebration_outlined` en el historial. La pantalla nativa queda para cuando haya datos de uso.

@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:url_launcher/url_launcher.dart';
 import 'routing/app_router.dart';
 import 'core/providers/theme_provider.dart';
 import 'core/theme/app_radius.dart';
@@ -44,6 +45,11 @@ class _AppState extends ConsumerState<App> {
   /// Push tocado con la app en segundo plano o cerrada (D-019).
   Future<void> _openFromPush(RemoteMessage message, {bool coldStart = false}) async {
     ref.invalidate(unreadNotificationsProvider);
+    final webUrl = webUrlForPushData(message.data);
+    if (webUrl != null) {
+      await launchUrl(webUrl, mode: LaunchMode.externalApplication);
+      return;
+    }
     final route = routeForPushData(message.data);
     if (route == null) return;
     final profile = await ref.read(authProvider.future);
@@ -60,17 +66,24 @@ class _AppState extends ConsumerState<App> {
     final notification = message.notification;
     if (notification == null) return;
     final route = routeForPushData(message.data);
+    final webUrl = webUrlForPushData(message.data);
     _messengerKey.currentState?.showSnackBar(
       SnackBar(
         content: Text(notification.body ?? notification.title ?? ''),
         duration: const Duration(seconds: 6),
-        action: route == null
+        action: route == null && webUrl == null
             ? null
             : SnackBarAction(
                 label: 'Ver',
-                onPressed: () => route == '/dashboard'
-                    ? ref.read(routerProvider).go(route)
-                    : ref.read(routerProvider).push(route),
+                onPressed: () {
+                  if (webUrl != null) {
+                    launchUrl(webUrl, mode: LaunchMode.externalApplication);
+                  } else if (route == '/dashboard') {
+                    ref.read(routerProvider).go(route!);
+                  } else {
+                    ref.read(routerProvider).push(route!);
+                  }
+                },
               ),
       ),
     );
