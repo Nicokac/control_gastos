@@ -1,4 +1,5 @@
-from decimal import Decimal, InvalidOperation
+import contextlib
+from decimal import ROUND_HALF_UP, Decimal, InvalidOperation
 
 from django import template
 from django.utils.http import urlencode
@@ -48,5 +49,7 @@ def sensitive_whole_currency(value, currency_code="ARS"):
     """|sensitive_currency sin centavos, para estimaciones en pesos enteros."""
     from django.utils.html import format_html
 
+    with contextlib.suppress(InvalidOperation, ValueError, TypeError):
+        value = Decimal(str(value)).quantize(Decimal("1"), rounding=ROUND_HALF_UP)
     whole = currency(value, currency_code).removesuffix(",00")
     return format_html('<span class="sensitive-amount">{}</span>', whole)

@@ -54,6 +54,7 @@
             go(index - 1);
         }
     });
+    window.addEventListener('resize', function () { fitAmounts(slides[index]); });
     document.addEventListener('visibilitychange', function () {
         last = performance.now();
     });
@@ -75,6 +76,19 @@
         });
         story.classList.toggle('is-last', i === slides.length - 1);
         slides[i].querySelectorAll('[data-count]').forEach(countUp);
+        fitAmounts(slides[i]);
+    }
+
+    // Un monto de muchas cifras no entra con la letra de la pantalla: se achica hasta que entre.
+    function fitAmounts(root) {
+        root.querySelectorAll('.wr-amount').forEach(function (el) {
+            el.style.fontSize = '';
+            let size = parseFloat(getComputedStyle(el).fontSize);
+            while (el.scrollWidth > el.clientWidth && size > 18) {
+                size -= 2;
+                el.style.fontSize = size + 'px';
+            }
+        });
     }
 
     function tick(now) {

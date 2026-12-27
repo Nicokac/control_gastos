@@ -5,6 +5,14 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es/1.0.0/).
 
 ---
 
+## [1.42.1] — 2026-12-26
+
+### Fixed
+
+- **Tu año: el total gastado se salía de la pantalla**: el filtro `sensitive_whole_currency` solo sacaba ",00", así que un total con centavos se mostraba con ellos y, como el monto no se corta en dos líneas, en celulares quedaba cortado ("$ 30.939.289,9…"). Ahora redondea a pesos enteros, y en las pantallas de Tu año el monto achica la letra hasta entrar si tiene muchas cifras.
+
+---
+
 ## [1.42.0] — 2026-12-26
 
 ### Added
