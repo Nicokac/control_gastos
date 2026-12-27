@@ -9,8 +9,7 @@ Cada fase se tilda al completarse. Las subtareas se marcan con ✅ al cerrar.
 
 - ✅ Backend Django completo (web app funcional en producción — v1.42.2, en https://controldegastos.ar)
 - ✅ API REST completa (DRF + JWT, todos los endpoints)
-- ✅ App Flutter publicada en Google Play — producción, Mobile 1.35.0+46 (límite mensual en subcategorías del sistema; incluye las 1.30 a 1.34), solo Argentina
-- 🟡 Mobile 1.37.3+52 (la notificación de Tu año abre el resumen en el navegador; incluye los arreglos de las revisiones de UX del 2026-12-06 de la 1.37.2+51, incluye las metas en dólares con "US$" de la 1.37.1+50, "Recomendar la app", el pedido de calificación en Play y el recordatorio diario de la 1.36.0+47) en prueba interna; próximo paso: producción
+- ✅ App Flutter publicada en Google Play — producción, Mobile 1.37.3+52 (la notificación de Tu año abre el resumen; incluye el recordatorio diario, el avance de límites en Categorías, el pago de gastos fijos con monto editable, las metas con "US$", recomendar y calificar, y los arreglos de UX de las 1.36 y 1.37), solo Argentina
 - ✅ Prueba cerrada con testers completada y acceso a producción aprobado (ver Fase 8)
 - ✅ Paridad con la web en reglas de categorías (Mobile 1.30.0+41)
 
@@ -421,3 +420,4 @@ Cada fase se tilda al completarse. Las subtareas se marcan con ✅ al cerrar.
 | 2026-12-06 | Fix | Revisiones de UX de Lucas y Sofía (`docs/ux_reviews/2026-12-06-mobile-iteracion-2.md`): balance que aclara lo descontado de metas, "Te quedaría/Te faltaría", avance de límites en Categorías, pago de gasto fijo con monto editable, crear categoría desde un grupo vacío, sin Novedades en instalación nueva, formatos como en la web, teclado que no se reabre y datos de la cuenta anterior descartados al cerrar sesión (`SessionScope`). Bump a 1.37.2+51, que reemplaza a la 1.37.1+50 en prueba interna. |
 | 2026-12-06 | Fase 5 | 1.37.2+51 subida a prueba interna, con notas de versión que resumen lo nuevo desde la 1.35.0+46 de producción (recordatorio diario, límites, gastos fijos, categorías desde el gasto, metas, US$, recomendar y calificar). Siguiente paso: promoverla a producción. |
 | 2026-12-27 | Fix | La notificación de Tu año (`annual_summary`) abre el resumen de la web con `url_launcher` desde el push, el aviso con la app abierta y el historial, con ícono propio (DT-125). Bump a 1.37.3+52, que reemplaza a la 1.37.2+51 en prueba interna. |
+| 2026-12-27 | Fase 5 | 1.37.3+52 subida a prueba interna y promovida a producción en Google Play (Argentina). Reemplaza a la 1.35.0+46 e incluye las versiones 1.36.0 a 1.37.2, que estaban en prueba interna. Notas de versión: Tu año, recordatorio diario, límites en Categorías, monto editable al pagar un gasto fijo, metas con US$, recomendar y calificar. |
