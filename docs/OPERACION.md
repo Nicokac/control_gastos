@@ -38,17 +38,28 @@ Chequeo de configuración de producción en local (PowerShell): `.\scripts\check
 
 ### Deploy normal
 
-Se trabaja en `develop` y se pasa a `main` con fast-forward:
+Se trabaja en `develop` y se pasa a `main` con fast-forward. Al cerrar un cambio se usa un solo bloque encadenado con `&&` en Git Bash, desde la raíz del proyecto: si algo falla (por ejemplo, el pre-commit), se corta ahí y `main` no se toca.
 
 ```bash
-git push origin develop && git checkout main && git pull --ff-only origin main && git merge --ff-only develop && git push origin main && git checkout develop
+git add <archivo1> <archivo2> ... \
+&& git commit -m "tipo(scope): descripción en español" \
+&& git push origin develop \
+&& git checkout main \
+&& git pull --ff-only origin main \
+&& git merge --ff-only develop \
+&& git push origin main \
+&& git checkout develop
 ```
+
+- **Archivos uno por uno**, nunca `git add -A` ni `git add .`.
+- **Si el pre-commit falla**, el commit no se hace y el bloque se corta en `develop`. Si detect-secrets actualizó `.secrets.baseline` (pasa cuando se corren de línea secretos de prueba ya registrados), revisar que el diff sean solo números de línea y sumarlo al `git add`.
+- **Si `git merge --ff-only` falla**, `main` tiene commits que no están en `develop`: frenar y revisar antes de seguir.
+- **Cambios solo de documentación** pueden quedarse en `develop` (el bloque termina en `git push origin develop`) y viajar con el próximo pase a `main`, para no disparar un deploy sin cambios.
+- **Protección de `main`** (desde el 2026-12-27): sin force push ni borrado de la rama, también para admins (`enforce_admins`), y sin PR obligatorio, así que el push directo con fast-forward es el flujo normal.
 
 Push a `main` → **CI** (lint, tests, security, django-checks, build) → si pasa, **Deploy** llama al deploy hook de Render → Render construye y publica (~3-5 min). En paralelo, **Smoke Tests** espera 5 minutos y prueba `/healthz/`, `/`, `/users/login/`, `/users/register/`, `/terms/` y `/privacy/`.
 
 El **Auto-Deploy de Render queda en Off** (Settings → Build & Deploy) y el hook es el único disparador. Si se activa, Render publica cada push a `main` antes de que termine el CI, aunque los tests fallen, y cada commit se despliega dos veces. Se apagó el 2026-12-27.
-
-GitHub muestra "Bypassed rule violations" al pushear a `main` sin PR: es esperado.
 
 ### Deploy manual
 
