@@ -16,7 +16,7 @@ Correcciones que salieron de la auditoría de buenas prácticas del 2026-12-27.
 
 ### Changed
 
-- **Una sola versión de Python**: producción corría Python 3.13.4 (el default de Render, porque no estaba fijada), el CI probaba con 3.11 y el entorno local usa 3.12. Ahora `.python-version` fija 3.12.10, y Render y el CI la leen de ahí.
+- **Una sola versión de Python**: producción corría Python 3.13.4 (el default de Render, porque no estaba fijada), el CI probaba con 3.11 y el entorno local usa 3.12. Ahora `.python-version` fija 3.12, y Render y el CI toman de ahí la última 3.12.x que tengan. Va sin número de parche porque los runners de GitHub con Ubuntu 26.04 no tienen todas las versiones de parche (3.12.10 no existe ahí).
 
 ---
 
