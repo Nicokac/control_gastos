@@ -46,6 +46,8 @@ git push origin develop && git checkout main && git pull --ff-only origin main &
 
 Push a `main` → **CI** (lint, tests, security, django-checks, build) → si pasa, **Deploy** llama al deploy hook de Render → Render construye y publica (~3-5 min). En paralelo, **Smoke Tests** espera 5 minutos y prueba `/healthz/`, `/`, `/users/login/`, `/users/register/`, `/terms/` y `/privacy/`.
 
+El **Auto-Deploy de Render queda en Off** (Settings → Build & Deploy) y el hook es el único disparador. Si se activa, Render publica cada push a `main` antes de que termine el CI, aunque los tests fallen, y cada commit se despliega dos veces. Se apagó el 2026-12-27.
+
 GitHub muestra "Bypassed rule violations" al pushear a `main` sin PR: es esperado.
 
 ### Deploy manual
