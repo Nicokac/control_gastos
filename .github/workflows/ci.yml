@@ -16,8 +16,8 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
+# La versión de Python sale de .python-version, la misma que usan Render y el entorno local.
 env:
-  PYTHON_VERSION: "3.11"
   DJANGO_SETTINGS_MODULE: config.settings.dev
 
 jobs:
@@ -35,7 +35,7 @@ jobs:
       - name: 🐍 Set up Python
         uses: actions/setup-python@v5
         with:
-          python-version: ${{ env.PYTHON_VERSION }}
+          python-version-file: ".python-version"
 
       - name: 📦 Install Ruff
         # Misma versión que pre-commit y requirements/dev.txt: cada versión de ruff formatea distinto.
@@ -84,7 +84,7 @@ jobs:
       - name: 🐍 Set up Python
         uses: actions/setup-python@v5
         with:
-          python-version: ${{ env.PYTHON_VERSION }}
+          python-version-file: ".python-version"
           cache: "pip"
           cache-dependency-path: |
             requirements/base.txt
@@ -132,7 +132,7 @@ jobs:
       - name: 🐍 Set up Python
         uses: actions/setup-python@v5
         with:
-          python-version: ${{ env.PYTHON_VERSION }}
+          python-version-file: ".python-version"
 
       - name: 📦 Install dependencies
         run: |
@@ -171,7 +171,7 @@ jobs:
       - name: 🐍 Set up Python
         uses: actions/setup-python@v5
         with:
-          python-version: ${{ env.PYTHON_VERSION }}
+          python-version-file: ".python-version"
           cache: "pip"
           cache-dependency-path: |
             requirements/base.txt
@@ -213,7 +213,7 @@ jobs:
       - name: 🐍 Set up Python
         uses: actions/setup-python@v5
         with:
-          python-version: ${{ env.PYTHON_VERSION }}
+          python-version-file: ".python-version"
           cache: "pip"
           cache-dependency-path: |
             requirements/base.txt

@@ -41,6 +41,9 @@ from .quick_entry import QuickEntryError, parse_quick_expense, quick_expense_to_
 
 logger = logging.getLogger(__name__)
 
+# Un resumen de tarjeta pesa menos de 1 MB; el tope evita llenar el disco de la instancia.
+MAX_PDF_SIZE = 5 * 1024 * 1024
+
 
 class ExpenseListView(UserOwnedListView):
     model = Expense
@@ -880,6 +883,13 @@ class ExpenseImportView(LoginRequiredMixin, View):
 
         if not pdf_file.name.lower().endswith(".pdf"):
             messages.error(request, "El archivo debe ser un PDF.")
+            return redirect("expenses:import")
+
+        if pdf_file.size > MAX_PDF_SIZE:
+            messages.error(
+                request,
+                "El archivo pesa más de 5 MB. Subí el resumen tal como lo descarga el banco.",
+            )
             return redirect("expenses:import")
 
         # Validar la firma real del archivo (magic bytes), no solo la extensión

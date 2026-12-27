@@ -48,6 +48,11 @@ jobs:
             > ~/.config/rclone/rclone.conf
           rclone copy ${{ env.BACKUP_FILE }} r2:control-gastos-backups/ --s3-no-check-bucket
 
+      - name: 🧹 Borrar backups de más de 30 días
+        # La política de privacidad y la página de eliminación de cuenta prometen este plazo.
+        # Corre después de subir el nuevo: si la subida falla, no se borra nada.
+        run: rclone delete r2:control-gastos-backups/ --min-age 30d --include "backup_*.dump" --s3-no-check-bucket
+
       - name: ✅ Confirm
         run: |
           SIZE=$(du -sh ${{ env.BACKUP_FILE }} | cut -f1)

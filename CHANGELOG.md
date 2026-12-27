@@ -5,6 +5,21 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es/1.0.0/).
 
 ---
 
+## [1.42.3] — 2026-12-27
+
+Correcciones que salieron de la auditoría de buenas prácticas del 2026-12-27.
+
+### Fixed
+
+- **Backups guardados sin plazo**: la página de eliminación de cuenta decía que los backups se renovaban en pocos días, pero `backup.yml` subía uno por día y nunca borraba ninguno. Ahora, después de subir el nuevo, borra los de más de 30 días, y la política de privacidad y la página de eliminación de cuenta dicen ese plazo.
+- **Importación de PDF sin tope de tamaño**: `FILE_UPLOAD_MAX_MEMORY_SIZE` solo decide si el archivo queda en memoria o en disco, así que un PDF enorme llegaba entero al disco de la instancia. Ahora se rechaza si pesa más de 5 MB; un resumen de tarjeta pesa menos de 1 MB.
+
+### Changed
+
+- **Una sola versión de Python**: producción corría Python 3.13.4 (el default de Render, porque no estaba fijada), el CI probaba con 3.11 y el entorno local usa 3.12. Ahora `.python-version` fija 3.12.10, y Render y el CI la leen de ahí.
+
+---
+
 ## [1.42.2 / Mobile 1.37.3+52] — 2026-12-27
 
 ### Fixed

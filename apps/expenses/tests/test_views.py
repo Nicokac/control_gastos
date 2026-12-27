@@ -1505,6 +1505,16 @@ class TestExpenseImportViewFileValidation:
         assert response.status_code == 200
         assert "El archivo debe ser un PDF." in response.content.decode()
 
+    def test_pdf_mas_grande_que_el_limite_se_rechaza(self, authenticated_client, monkeypatch):
+        from django.core.files.uploadedfile import SimpleUploadedFile
+
+        monkeypatch.setattr("apps.expenses.views.MAX_PDF_SIZE", 10)
+        big_pdf = SimpleUploadedFile("resumen.pdf", b"%PDF-1.4 mas de diez bytes")
+        url = reverse("expenses:import")
+        response = authenticated_client.post(url, {"pdf_file": big_pdf}, follow=True)
+
+        assert "El archivo pesa más de 5 MB." in response.content.decode()
+
     def test_contenido_falso_con_nombre_pdf_se_rechaza(self, authenticated_client):
         """Nombre .pdf pero el contenido no empieza con la firma real de un PDF."""
         from django.core.files.uploadedfile import SimpleUploadedFile

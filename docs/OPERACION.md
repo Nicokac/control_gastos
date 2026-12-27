@@ -123,7 +123,7 @@ Todos se pueden correr a mano: Actions → workflow → *Run workflow*.
 
 ## Backups
 
-- **Automático:** `backup.yml`, diario, a Cloudflare R2.
+- **Automático:** `backup.yml`, diario, a Cloudflare R2. Después de subir el nuevo borra los de más de 30 días: es el plazo que prometen la política de privacidad y la página de eliminación de cuenta. Para guardar uno más tiempo, descargarlo o copiarlo con otro nombre (el borrado solo toca `backup_*.dump`).
 - **Manual desde la PC (PowerShell):** `.\scripts\backup_db.ps1`.
 - **Restaurar:** `.\scripts\restore_db.ps1 <archivo.dump>`. Restaurar sobre producción pisa los datos actuales: hacer antes un backup manual.
 

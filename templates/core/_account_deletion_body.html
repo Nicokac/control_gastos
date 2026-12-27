@@ -16,7 +16,7 @@
 
 <div class="container py-5" style="max-width: 760px;">
     <h1 class="h3 fw-bold mb-1">Eliminar tu cuenta o tus datos en Control de Gastos</h1>
-    <p class="text-muted small mb-5">Última actualización: septiembre 2026</p>
+    <p class="text-muted small mb-5">Última actualización: diciembre 2026</p>
 
     <h2 class="h5 fw-semibold mt-4 mb-2">Eliminar datos puntuales, sin borrar tu cuenta</h2>
     <p>No hace falta eliminar toda la cuenta para borrar información específica. Dentro de la app, cada registro tiene su propia opción de eliminación:</p>
@@ -52,7 +52,7 @@
     <p>Por motivos de seguridad, conservamos durante un período limitado:</p>
     <ul>
         <li><strong>Registros técnicos de acceso</strong> (logs del servidor con IP y fecha de la eliminación) — se usan únicamente para prevenir abuso o fraude y se descartan con la rotación normal de logs.</li>
-        <li><strong>Copias de seguridad ya generadas</strong> antes de la eliminación — se sobrescriben con el ciclo normal de backups (no más de unos pocos días).</li>
+        <li><strong>Copias de seguridad ya generadas</strong> antes de la eliminación — se borran solas a los 30 días, con el ciclo normal de backups.</li>
     </ul>
     <p>No conservamos ningún dato financiero (gastos, ingresos, montos) más allá de lo indicado arriba. Podés ver el detalle completo en nuestra <a href="{% url 'core:privacy' %}">Política de Privacidad</a>.</p>
 
