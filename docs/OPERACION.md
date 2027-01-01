@@ -116,6 +116,7 @@ Se cargan en Render → servicio → **Environment**. Ejemplos y defaults en [`.
 | `CRON_SECRET` | Recordatorios push y Recordatorio diario |
 | `DB_HOST`, `DB_NAME`, `DB_USER`, `DB_PASSWORD` | Backup DB (host externo de la base) |
 | `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `CF_ACCOUNT_ID` | Backup DB |
+| `SENTRY_CRON_URL` | Backup DB (check-in del monitor `backup-db` de Sentry) |
 
 ---
 
@@ -126,7 +127,7 @@ Se cargan en Render → servicio → **Environment**. Ejemplos y defaults en [`.
 | Recordatorios push (`reminders.yml`) | 12:00 UTC (09:00 AR) | Avisos de gastos fijos que vencen en 3 días o vencieron ayer, y chequeo de la key de Brevo | El log del job muestra `{"sent": N, "brevo_ok": true}` |
 | Resumen semanal (mismo workflow, paso 2) | Lunes a miércoles, después de los recordatorios | Resumen de la semana anterior por push y email, en tandas de 25 usuarios, con un tope de 200 emails por día (D-023) | Una línea `{"sent": N, "remaining": M}` por tanda; termina con `remaining: 0` o con una tanda en `sent: 0` |
 | Recordatorio diario (`daily-reminder.yml`) | 01:00 UTC (22:00 AR) | Push a quien lo activó y no cargó ningún gasto en el día. No envía si corre pasada la medianoche de Argentina | El log del job muestra `{"sent": N}` |
-| Backup DB (`backup.yml`) | 03:00 UTC (00:00 AR) | `pg_dump` de producción a Cloudflare R2 | Job en verde y archivo nuevo en el bucket |
+| Backup DB (`backup.yml`) | 03:17 UTC (00:17 AR) | `pg_dump` de producción a Cloudflare R2 | Job en verde, archivo nuevo en el bucket y monitor `backup-db` en OK en Sentry → Crons |
 
 Todos se pueden correr a mano: Actions → workflow → *Run workflow*.
 
@@ -135,6 +136,7 @@ Todos se pueden correr a mano: Actions → workflow → *Run workflow*.
 ## Backups
 
 - **Automático:** `backup.yml`, diario, a Cloudflare R2. Después de subir el nuevo borra los de más de 30 días: es el plazo que prometen la política de privacidad y la página de eliminación de cuenta. Para guardar uno más tiempo, descargarlo o copiarlo con otro nombre (el borrado solo toca `backup_*.dump`).
+- **Aviso si no hay backup:** al terminar, el workflow hace un check-in en el monitor `backup-db` de Sentry (ok o error). Si falla, o si a las 12 h del horario no llegó ningún check-in, Sentry abre el issue "Cron failure: Backup DB" y manda el email de la alerta de issues de alta prioridad. El check-in exitoso siguiente lo resuelve solo. Entre el 2026-09-09 y el 2027-01-01 GitHub no lanzó ninguna corrida programada y nadie se enteró: por eso el aviso no depende de GitHub.
 - **Manual desde la PC (PowerShell):** `.\scripts\backup_db.ps1`.
 - **Restaurar:** `.\scripts\restore_db.ps1 <archivo.dump>`. Restaurar sobre producción pisa los datos actuales: hacer antes un backup manual.
 

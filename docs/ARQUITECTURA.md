@@ -418,7 +418,7 @@ flowchart LR
     subgraph cron["Programados"]
         rem["Recordatorios push<br/>y resumen semanal<br/><small>12:00 UTC</small>"]
         daily["Recordatorio de carga<br/><small>01:00 UTC</small>"]
-        bak["Backup DB → R2<br/><small>03:00 UTC</small>"]
+        bak["Backup DB → R2<br/><small>03:17 UTC</small>"]
     end
     rem --> render
     daily --> render
@@ -439,7 +439,7 @@ flowchart LR
 | `smoke.yml` | push a `main` | Espera el deploy y prueba endpoints clave |
 | `reminders.yml` | diario 12:00 UTC | Recordatorios push + chequeo de la key de Brevo; de lunes a miércoles, resumen semanal por tandas |
 | `daily-reminder.yml` | diario 01:00 UTC (22:00 AR) | Recordatorio de carga a quien lo activó y no cargó gastos en el día |
-| `backup.yml` | diario 03:00 UTC | `pg_dump` de producción a Cloudflare R2 |
+| `backup.yml` | diario 03:17 UTC | `pg_dump` de producción a Cloudflare R2 |
 
 Flujo de ramas: se trabaja en `develop` y se pasa a `main` con fast-forward. El build de la app mobile se hace a mano y se sube a Play Console. Deploy, rollback y diagnóstico: [`OPERACION.md`](OPERACION.md).
 

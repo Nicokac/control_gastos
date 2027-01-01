@@ -1,14 +1,16 @@
 # =============================================================================
 # Backup diario de PostgreSQL → Cloudflare R2
-# Corre todos los días a las 03:00 UTC (00:00 AR)
+# Corre todos los días a las 03:17 UTC (00:17 AR)
 # También puede dispararse manualmente desde Actions
+# Sentry (monitor backup-db) avisa si pasan 12 h del horario sin un backup exitoso
 # =============================================================================
 
 name: Backup DB
 
 on:
   schedule:
-    - cron: "0 3 * * *"
+    # Fuera de la hora en punto: GitHub demora o saltea las corridas programadas en esos horarios.
+    - cron: "17 3 * * *"
   workflow_dispatch:
 
 jobs:
@@ -18,9 +20,18 @@ jobs:
 
     steps:
       - name: 🐘 Install pg_dump y rclone
+        # El rclone de apt (1.60, de 2022) recibe 501 NotImplemented de R2 en la subida.
+        env:
+          RCLONE_VERSION: v1.76.1
+          RCLONE_SHA256: 76e009a1d5d9325eeec3f9e0f6140c48f7b06a8cc66cec4d8ce8f1024ffa6c31
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y postgresql-client rclone
+          sudo apt-get install -y postgresql-client
+          curl -fsSLo rclone.zip "https://downloads.rclone.org/${RCLONE_VERSION}/rclone-${RCLONE_VERSION}-linux-amd64.zip"
+          echo "${RCLONE_SHA256}  rclone.zip" | sha256sum -c -
+          unzip -q rclone.zip
+          sudo install -m 755 "rclone-${RCLONE_VERSION}-linux-amd64/rclone" /usr/local/bin/rclone
+          rclone version
 
       - name: 🗄️ Run pg_dump
         env:
@@ -57,3 +68,10 @@ jobs:
         run: |
           SIZE=$(du -sh ${{ env.BACKUP_FILE }} | cut -f1)
           echo "✅ Backup subido a R2: ${{ env.BACKUP_FILE }} (${SIZE})"
+
+      - name: 📡 Check-in en Sentry
+        if: always()
+        env:
+          SENTRY_CRON_URL: ${{ secrets.SENTRY_CRON_URL }}
+          STATUS: ${{ job.status == 'success' && 'ok' || 'error' }}
+        run: curl -fsS --retry 3 "${SENTRY_CRON_URL}?status=${STATUS}"
